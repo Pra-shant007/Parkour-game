@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset=utf-8><title>Delhi Dash | Old Delhi 3D</title>
+<style>
+body{margin:0;background:#261d29;color:#fff6dd;font:600 15px system-ui;overflow:hidden}canvas{display:block}aside,nav,footer,#status,#help{position:fixed;border:1px solid #fff3;background:#211b2bed;border-radius:14px;padding:14px 20px;box-shadow:0 5px 18px #32151425}aside{top:22px;left:22px}b{color:#ffcd57}strong{font:bold italic 24px Arial}small{letter-spacing:2px;font-size:11px}nav{right:22px;top:22px}button{color:inherit;background:none;font:inherit;border:none;cursor:pointer}button:hover{color:#ffd264}footer,#status,#help{left:50%;transform:translateX(-50%);text-align:center}footer{bottom:18px;width:max-content;font-size:min(1.2vw,15px)}#status{top:100px;padding:8px 16px}#help{top:32%;line-height:2}#map{position:fixed;right:22px;bottom:85px;width:min(16vw,165px);border:3px solid #ffedc9;border-radius:50%}#error{position:fixed;top:50%;left:30%;background:#211b2b}
+#job{position:fixed;left:22px;top:112px;background:#211b2bed;padding:12px 17px;border-left:4px solid #39ebc0;border-radius:7px;line-height:1.6;font-size:14px}#job b{color:#63efce}#status{top:auto;bottom:82px;font-size:14px}aside{font-size:13px}@media(max-width:850px){nav,aside,#job{font-size:11px;padding:8px}#job{top:90px}#status{font-size:11px}}
+</style>
+<aside><strong>DELHI <b>DASH</b></strong>　<small>OLD DELHI</small><br><span id="score"></span></aside>
+<div id="job"></div><nav><button id="quality">High · G</button>　<button id="dress"></button>　<button id="pause">Ⅱ P</button></nav>
+<canvas id="map" width="240" height="240"></canvas><div id="status">Loading the bazaar…</div>
+<footer><b>WASD</b> Move　 <b>Drag / ← →</b> Look　 <b>Shift</b> Sprint　 <b>Space</b> Jump ×2　 <b>E</b> Climb　 <b>1–5</b> Outfit　 <b>F / B / X</b> Stunts　 <b>R</b> Retry</footer>
+<div id="help" hidden></div><div id="error"></div>
+<script src="three.js"></script><script src="textures.js"></script><script src="lighting-assets.js"></script><script src="lighting.js"></script><script src="cast.js"></script><script src="humans.js"></script><script src="game.js"></script></html>
+

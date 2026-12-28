@@ -1,0 +1,23 @@
+<!doctype html><style>body{margin:0}</style><body><script>onerror=(m)=>document.body.innerText=m;onunhandledrejection=e=>document.body.innerText=e.reason.stack</script><script src="three.js"></script><script src="textures.js"></script><script src="cast.js"></script><script src="humans.js"></script><script>
+engine.then(T=>{
+let renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.02,50)
+document.body.append(renderer.domElement);renderer.setSize(1200,600)
+let sun=new T.DirectionalLight(0xffedd8,2);sun.position.set(4,6,5);scene.add(sun,new T.HemisphereLight(0xffffff,0xffddcc,1.8));scene.background=new T.Color('#a7bcc8')
+let cotton=[0,1,2,3].map(i=>{let t=new T.TextureLoader().load(atlases[1]);t.colorSpace=T.SRGBColorSpace;t.repeat.set(.494,.494);t.offset.set(i%2*.5+.003,i<2?.503:.003);return t})
+let h=humanCast(T,cast,cotton,new Map(),new T.Scene());scene.add(h.body)
+let plane=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshStandardMaterial({color:0x999999}));plane.rotation.x=-Math.PI/2;scene.add(plane)
+camera.aspect=.8;camera.updateProjectionMatrix();camera.position.set(0,1.12,3.6);camera.lookAt(0,.97,0)
+function draw(){
+renderer.setScissorTest(true)
+for(let i=0;i<10;i++){
+let j=i%5;h.change(j)
+h.body.rotation.y=i<5?.28:Math.PI+.34
+renderer.setViewport(j*240,i<5?300:0,240,300);renderer.setScissor(j*240,i<5?300:0,240,300)
+for(let k=0;k<52;k++)h.update(1/100,{phase:3,run:+(i===6),lift:+(i===7),climb:+(i===8),balance:+(i===9),land:0,vy:0,time:k*.01,speed:6,turn:0,heading:0})
+renderer.render(scene,camera)}
+}
+setTimeout(draw,600)
+})
+</script>
+
+
