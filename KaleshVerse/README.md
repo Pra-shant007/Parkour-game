@@ -1,0 +1,38 @@
+# KaleshVerse | Delhi Rooftops
+
+Open **index.html** in Edge or Chrome with WebGL 2 enabled. The game runs from the file, offline. The build includes the models, arena, Three.js and Barlow fonts. See THIRD_PARTY.txt for notices.
+
+## Phase 1 • Free training
+
+Move with WASD, hold Shift to sprint, E to duck, Q to dodge. The gold bar recharges after a dodge. Press Space to jump, then again in the air to flip. Drag to look around or use arrow keys. Scroll to zoom. Tab locks the camera and stance onto a passive practice partner. R resets both fighters. Esc returns to selection. The ? button pauses training and shows controls.
+
+Press T or choose Drill for a seven-gate timed run. Follow the camera-relative arrow. Enter the glowing circle while performing the displayed action. The flip gate needs the second jump. Best time is saved locally when browser storage is available. The clock measures simulation time. R or Stop ends a drill.
+
+On touch devices steer with the left pad, tap Run to toggle sprint and drag the background to orbit. Landscape is recommended.
+
+## Phase 2 • Fighters
+
+Use 1–4 or the portrait buttons to pick Raahi, Tara, Veer or Nova. Drag the preview to turn. C swaps between two colorways. P starts training. F triggers a signature pose from idle.
+
+These are original stylized skeletal models with procedural movement and secondary animation.
+
+## Phase 3 • CPU duel
+
+Enter starts a 90-second duel against the next fighter in the roster. Knock them out or finish with more HP. R starts a fresh match. While locked, W approaches, S retreats, and A/D circle the opponent. Tab returns to free camera. Use ? to pause.
+
+- Tap J three times in rhythm for jab, cross, spin kick. K launches your rival. Press V after contact to chase, then J for an aerial strike.
+- Hold L to block. Start guarding just before contact to counter a nearby strike or reflect a shot. Repeated heavy strikes break guard. Q dodges on the ground or in flight.
+- Green and red show HP. The lower bars show cyan energy, pink fury and pale guard strength.
+
+## Phase 4 • Powers
+
+- U fires a shot for 15 energy. V blinks to the rival for 20. G toggles flight. Hold Space or E to change altitude. Flight drains 13 energy per simulation second. Energy recharges outside flight.
+- I costs 35 energy with a 4.5 second cooldown. Raahi closes distance with Solar Rush. Tara lifts nearby opponents with Monsoon Vortex. Veer deals heavy area damage with Quake Slam. Nova teleports into a three-hit Phase Barrage.
+- O fires Skybreaker when fury reaches 100. Damage taken and dealt builds fury. Overlapping beam windups cause a clash that repels both fighters.
+- The game uses synthesized impact and ability sounds. Matches run locally against a CPU. Free training and drills retain the original movement controls.
+
+## Development
+
+Use Node.js and npm. Run `npm ci`, `npm run build`, then `npm test`. Run `node browser.cjs` with Edge installed for a local file smoke test and screenshots. The browser checks use software WebGL. The in-game inspection hook is available only with #test in the URL.
+
+The simulation in src/motion.mjs runs at 120 steps per simulation second. src/rig.js builds weighted meshes and src/pose.js drives the skeleton. src/arena.js builds the scene. src/drill.js manages targets. Edit src files and rebuild to update index.html.

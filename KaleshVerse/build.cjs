@@ -1,0 +1,8 @@
+const fs=require('fs'),read=p=>fs.readFileSync(p,'utf8')+(p==='src/style.css'?fs.readFileSync('src/duel.css','utf8'):'')
+const js=require('esbuild').buildSync({entryPoints:['src/main.js'],bundle:true,minify:true,write:false,target:'es2020',legalComments:'inline'}).outputFiles[0].text
+const fonts=['barlow-condensed','barlow'].map((font,i)=>{
+ const data=fs.readFileSync('node_modules/@fontsource/'+font+'/files/'+font+'-latin-'+(i?'700-normal':'900-italic')+'.woff2')
+ return '@font-face{font-family:'+(i?'bodytype':'title')+';src:url(data:font/woff2;base64,'+data.toString('base64')+')}'
+}).join('')
+fs.writeFileSync('index.html',read('src/layout.html').replace('/*style*/',()=>fonts+read('src/style.css')).replace('/*bundle*/',()=>js.replace(/<\/script/gi,'<\\/script')))
+fs.writeFileSync('THIRD_PARTY.txt',['three','@fontsource/barlow','@fontsource/barlow-condensed'].map(p=>p+'\n'+read('node_modules/'+p+'/LICENSE')).join('\n\n'))
