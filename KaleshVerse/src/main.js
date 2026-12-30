@@ -3,7 +3,10 @@ import {body,step,separate,clamp,delta,damp} from './motion.mjs'
 import {pose} from './pose'
 import {fighter,roster} from './rig'
 import {arena} from './arena'
-import {match,battle,powers} from './fight'
+import {match,battle} from './fight'
+import {circuit,levels,next,result} from './cup'
+import {market} from './market'
+import {venues} from './damage'
 import {animate,effects,soundOn} from './show'
 import {display,setup} from './hud'
 const $=s=>document.querySelector(s), canvas=$('#stage')
@@ -29,7 +32,34 @@ scene.remove(key,scene.children.find(c=>c.isHemisphereLight))
 renderer.localClippingEnabled=true
 import {drill} from './drill'
 const world=arena(scene),trail=drill(scene,$('#trail'))
-let duel=false,m,angleCam=0,camRange=0,lastFx=0
+let duel=false,m,camRange=0,lastFx=0,run=null,venue=0,difficulty=1
+const props=market(scene)
+$('#difficulty').onclick=()=>{
+ difficulty=(difficulty+1)%3
+ $('#difficulty').textContent='CPU · '+levels[difficulty]
+}
+$('#venue').onclick=()=>{
+ venue=(venue+1)%3
+ $('#venue').textContent=venues[venue]
+}
+function advance(){
+ if(run&&m.end)next(run)
+ reset()
+}
+function finish(){
+ if(!m.end||!run||m.reported)return
+ m.reported=true
+ result(run,m)
+ const key='kv-cup-'+run.level
+ let best=0
+ try{
+  best=Number(localStorage.getItem(key))||0
+  if(run.complete&&run.score>best)localStorage.setItem(key,best=run.score)
+ }catch{}
+ if(run.complete)$('#result strong').textContent='CUP CHAMPION'
+ $('#result p').textContent+='  •  '+run.score+' PTS'+(best?'  •  BEST '+best:'')
+ $('#again').textContent=(run.complete?'NEW CUP':run.banked?'NEXT FIGHT':'RETRY')+'　 R'
+}
 const fx=effects(scene)
 setup()
 function race(){
@@ -45,7 +75,14 @@ const clear=()=>{held={};once={};stickX=stickY=0;drag=null;$('#pad i').style.tra
 function reset(){
  trail.stop();$('#race').textContent='DRILL'
  clear();p=body();q=body(1);yaw=.32;pitch=.25;zoom=5.7;locked=duel;mode()
- m=duel?match(p,q,id):null;angleCam=.32;camRange=0;fx.reset()
+ const stage=run?.stage??venue
+ m=duel?match(p,q,id,true,stage,run?Math.min(2,difficulty+stage):difficulty):null
+ if(duel){
+  rival.root.visible=false;rival=models[q.id][0];rival.root.visible=true
+  $('#round').textContent=(run?'CUP '+(stage+1)+'/3  •  '+run.score+' PTS  /  ':'')+venues[stage]+'  /  '+levels[m.level]
+  $('#again').textContent='REMATCH　 R'
+ }
+ camRange=0;fx.reset()
  $('#hud').classList.toggle('duel',duel);$('#match').hidden=!duel
  $('#result').hidden=true;$('#call').textContent='';$('#hits').textContent=''
  if(duel)display(m,locked)
@@ -72,7 +109,8 @@ roster.forEach((r,i)=>{
  b.onclick=()=>select(i);$('section').append(b);buttons.push(b)
 })
 swatches.forEach((b,i)=>b.onclick=()=>{choices[id]=i;select(id)})
-function start(go,fight=false){
+function start(go,fight=false,cup=false){
+ run=cup?circuit(id,difficulty):null
  duel=go&&fight
  if(duel)soundOn()
  playing=go;$('#menu').hidden=go;$('#hud').hidden=$('#exit').hidden=!go
@@ -80,14 +118,15 @@ function start(go,fight=false){
 }
 start(false)
 $('#enter').onclick=()=>start(true,true);$('#exit').onclick=$('#back').onclick=()=>start(false)
-$('#again').onclick=()=>reset()
+$('#again').onclick=advance
+$('#cup').onclick=()=>start(true,true,true)
 $('#practice').onclick=()=>start(true)
 function guide(open){clear();$('#guide').hidden=!open;if(open)$('#close').focus();else document.activeElement.blur()}
 $('#help').onclick=()=>guide(true);$('#close').onclick=()=>guide(false)
 function press(k){
  held[k]=true
  if(k==='Tab'){locked=!locked;mode()}
- if(k==='KeyR')reset()
+ if(k==='KeyR')advance()
  if(k==='KeyT'&&!duel)race()
  const action={KeyJ:'light',KeyK:'heavy',KeyU:'bolt',KeyI:'power',KeyO:'ult',KeyV:'blink',KeyG:'fly',KeyL:'guard'}[k]
  if(action)once[action]=true
@@ -104,6 +143,7 @@ window.onkeydown=e=>{
  if(playing){if(k==='Escape')start(false);else press(k);return}
  if(k==='Enter'||k==='Space')start(true,true)
  if(k==='KeyP')start(true)
+ if(k==='KeyA')start(true,true,true)
  if(k==='ArrowLeft'||k==='ArrowRight')select(id+(k==='ArrowRight'?1:-1))
  if(/^Digit[1-4]$/.test(k))select(+k[5]-1)
  if(k==='KeyC')swatches[1-choices[id]].click()
@@ -188,11 +228,14 @@ function draw(){
     cam.position.set(x-range*Math.sin(theta)*Math.cos(pitch),y0+range*Math.sin(pitch),z+range*Math.cos(theta)*Math.cos(pitch))
     cam.lookAt(x,y0,z);camRange=Math.max(0,range-dist*.53)
    }
-   display(m,locked)
+   display(m,locked);finish()
    fx.update(m,Math.min(.075,t-lastFx),cam);lastFx=t
   }
  }
- cam.updateProjectionMatrix();world.update(t,cam,duel&&locked?camRange:playing?zoom:0);renderer.render(scene,cam)
+ cam.updateProjectionMatrix()
+ const theme=duel?m.stage:playing?0:venue
+ props(duel?m:{stage:theme,props:[]},cam)
+ world.update(t,cam,duel&&locked?camRange:playing?zoom:0,theme);renderer.render(scene,cam)
 }
 let last=performance.now(),acc=0
 function frame(now){
@@ -204,5 +247,5 @@ function frame(now){
  last=now;requestAnimationFrame(frame)
 }
 draw();$('#load').hidden=true
-if(location.hash==='#test')window.inspectGame=()=>({p,q,id,choices,locked,playing,yaw,m,tri:renderer.info.render.triangles})
+if(location.hash==='#test')window.inspectGame=()=>({p,q,id,choices,locked,playing,yaw,m,run,tri:renderer.info.render.triangles})
 requestAnimationFrame(frame)

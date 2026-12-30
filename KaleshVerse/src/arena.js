@@ -73,14 +73,23 @@ export function arena(scene){
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0003;sun.shadow.normalBias=.023;scene.add(sun)
  const fill=new T.DirectionalLight(0xe0efff,1.15);fill.position.set(3,6,9);scene.add(fill)
  const sky=new T.Mesh(new T.SphereGeometry(110,44,24),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 v;void main(){
+  uniforms:{theme:{value:0}},side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform float theme;varying vec3 v;void main(){
    vec3 d=normalize(v);float h=max(0.,d.y);
    vec3 color=mix(vec3(1.,.57,.28),vec3(.85,.23,.13),smoothstep(0.,.38,h));
    color=mix(color,vec3(.09,.11,.31),smoothstep(.22,.79,h));
    float dist=distance(d,normalize(vec3(.185,.179,-1.)));
    color+=vec3(1.,.64,.24)*.6*exp(-5.*dist);
    color=mix(color,vec3(1.,.97,.69),1.-smoothstep(.066,.069,dist));
+   if(theme>0.5){
+    color=mix(vec3(.6,.86,1.),vec3(.05,.32,.8),smoothstep(0.,.48,h));
+    if(theme>1.5){
+     color=mix(vec3(.27,.065,.21),vec3(.009,.009,.09),smoothstep(0.,.33,h));
+     vec3 cell=floor(d*310.);
+     color+=step(.998,fract(sin(dot(cell,vec3(37.,71.,42.)))*43758.54))*.7;
+    }
+    color+=vec3(.84,.9,1.)*(1.-smoothstep(.043,.047,dist));
+   }
    gl_FragColor=vec4(color,1.);
    #include <colorspace_fragment>
   }`}))
@@ -206,9 +215,34 @@ export function arena(scene){
  }
  cloth.setAttribute('position',new T.Float32BufferAttribute(xyz,3));cloth.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  group.add(new T.Mesh(cloth,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
+ const kites=new T.Group()
+ group.add(kites)
+ const paper=new T.PlaneGeometry(1.48,1.48)
+ const tail=new T.PlaneGeometry(.085,1.23)
+ const white=new T.MeshBasicMaterial({color:0xffedbc,side:T.DoubleSide})
+ for(let i=0;i<17;i++){
+  const kite=new T.Group(),tone=new T.MeshBasicMaterial({color:pop[i%5],side:T.DoubleSide})
+  const sail=new T.Mesh(paper,tone);sail.rotation.z=P/4
+  const stem=new T.Mesh(tail,white);stem.position.y=-1.45;stem.rotation.z=-.25
+  const cross=new T.Mesh(tail,white);cross.position.z=.01;cross.scale.y=1.68
+  kite.add(sail,stem,cross)
+  for(let j=0;j<3;j++){
+   const tie=new T.Mesh(paper,tone);tie.scale.set(.24,.07,1)
+   tie.position.set(-.1*j,-1.1-.4*j,.01);tie.rotation.z=.28
+   kite.add(tie)
+  }
+  kites.add(kite)
+ }
  const clip=new T.Plane()
  group.traverse(o=>{if(o.material&&o!==sky&&o!==floor)o.material.clippingPlanes=[clip]})
- return {group,update(t,camera,distance=0){
+ return {group,update(t,camera,distance=0,theme=0){
+  kites.visible=theme===1
+  if(kites.visible)kites.children.forEach((kite,i)=>{
+   const a=i*2*P/17+.06*S(t*.45+i)
+   kite.position.set(18*S(a),5.7+i%4+.86*S(t*1.3+i),18*C(a))
+   kite.rotation.set(.14,a+P,.38*S(t*2+i),'YXZ')
+  })
+  sky.material.uniforms.theme.value=theme
   camera.getWorldDirection(clip.normal)
   clip.constant=-clip.normal.dot(camera.position)-Math.max(0,distance-1.2)
   sky.position.copy(camera.position);specks.rotation.y=t*.041

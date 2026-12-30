@@ -47,6 +47,28 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await page.click('#again')
  assert.equal((await get()).q.hp,120)
  await key('Escape')
+ await page.click('#cup')
+ for(let stage=0;stage<3;stage++){
+  const state=await get()
+  assert.equal(state.run.stage,stage);assert.equal(state.q.id,stage+1)
+  assert.equal(state.m.props.length,10)
+  if(stage===1)await shot('kites')
+  if(stage===2)await shot('midnight')
+  if(stage===0){
+   await page.evaluate(()=>{
+    const {p,m}=inspectGame(),c=m.props.at(-1)
+    Object.assign(p,{x:c.x,z:c.z,push:1,dir:0})
+   })
+   await wait(()=>!inspectGame().m.props.at(-1).hp)
+   assert((await get()).p.hp<=116)
+  }
+  await page.evaluate(()=>{inspectGame().q.hp=0})
+  await wait(()=>inspectGame().m.reported)
+  if(stage===2){assert((await get()).run.complete);await shot('champion')}
+  await page.click('#again')
+ }
+ assert.equal((await get()).run.score,0)
+ await key('Escape')
  await page.setViewportSize({width:390,height:844})
  await shot('phone')
  const touch=await page.context().newCDPSession(page)

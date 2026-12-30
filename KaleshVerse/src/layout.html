@@ -9,13 +9,15 @@
 <h1></h1><div id="bio"></div>
 <section></section>
 <div id="colors"><span>OUTFIT</span><button aria-label="Original outfit"></button><button aria-label="Alternate outfit"></button><small>C</small></div>
-<button id="enter">FIGHT CPU <span>❯❯</span></button>
+<div id="queue"><button id="enter">FIGHT CPU <span>❯❯</span></button><button id="cup">ARCADE CUP</button></div>
+<div id="options"><button id="difficulty">CPU · PRO</button><button id="venue">SPICE MARKET</button></div>
 <button id="practice">FREE TRAINING &nbsp; / &nbsp; DRILLS</button>
 </main>
 <footer>↔ &nbsp; DRAG TO ROTATE</footer>
 </div>
 <div id="hud" hidden>
 <div id="match" hidden>
+<div id="round"></div>
 <div id="bars"><div class="life"></div><strong id="clock"></strong><div class="life"></div></div>
 <div id="call"></div><div id="hits"></div>
 <div id="moves"></div>
@@ -28,6 +30,8 @@
 </div>
 <nav><button id="exit" hidden>ROSTER</button><button id="help" aria-label="Controls">?</button></nav>
 <div id="guide" hidden><article><strong>CONTROLS</strong>
+<p><b>ARCADE CUP</b><br>A starts a three-rival run. Select the starting difficulty on the roster. Each win raises the difficulty up to Elite. R retries the current stage or advances after a win. Esc leaves the run. Win quickly with health left for bonus points.</p>
+<p><b>ROOFTOP RULES</b><br>Stalls absorb two shots, crates one. Dash through cover or smash it with a heavy. Knock opponents into props for 4 extra damage or into the rim for a 5 damage bounce.</p>
 <p><b>CPU DUEL • 90 SECONDS</b><br>J ×3　 Jab → Cross → Spin kick<br>K　 Launch • L　 Hold guard, time it for a counter or reflection<br>U　 Energy shot (15) • I　 Signature (35)<br>O　 Skybreaker beam at 100 fury<br>V　 Blink to rival (20) • G　 Toggle flight<br>Hold Space / E to rise / descend. Blink after launching a rival to follow up in the air. Q dodges attacks. Heavy strikes break guard.</p>
 <p>Raahi rushes forward. Tara launches nearby enemies in a vortex. Veer slams the ground. Nova warps in for a barrage. Cyan energy refills on the ground. Pink fury builds when you deal or take damage. R restarts.</p>
 <p>WASD　 Move in camera direction<br>Shift　 Sprint • E　 Crouch<br>Space　 Jump • Tap again for a flip<br>Q　 Dodge • F　 Signature pose while idle<br>Drag / arrows　 Orbit • Wheel　 Zoom<br>Tab　 Lock on or release rival<br>R　 Reset positions • Esc　 Roster<br>1 – 4　 Select fighter • C　 Switch outfit</p>

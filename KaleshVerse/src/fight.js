@@ -1,4 +1,6 @@
 import {step,bound,separate,clamp} from './motion.mjs'
+import {layout,collide,wreck,shotBlock} from './damage.js'
+import {tactics} from './cup.js'
 export const powers=['SOLAR RUSH','MONSOON VORTEX','QUAKE SLAM','PHASE BARRAGE']
 export const colors=[0xff6917,0x21efff,0x559aff,0xda65ff]
 // windup, duration, damage, reach, knockback
@@ -17,9 +19,9 @@ function init(a,id){
  flying:false,alt:0,stun:0,inv:0,blinkCD:0,boltCD:0,specialCD:0,action:null,
  chain:0,window:0,hits:0,combo:0,push:0,queued:null})
 }
-export function match(p,q,id,bot=true){
- init(p,id);init(q,(id+1)%4)
- return {p,q,bot,time:90,freeze:0,events:[],shots:[],end:'',aiDelay:.95,cycle:0,elapsed:0}
+export function match(p,q,id,bot=true,stage=0,level=1){
+ init(p,id);init(q,(id+stage+1)%4)
+ return {p,q,bot,stage,level,props:layout(stage),time:90,freeze:0,events:[],shots:[],end:'',aiDelay:.95,cycle:0,elapsed:0}
 }
 function event(m,a,type,name='',b=null,size=1){
  m.events.push({...point(a),type,name,to:b&&point(b),color:colors[a.id],size,enemy:a===m.q})
@@ -83,6 +85,7 @@ function resolve(m,a,b,k){
   m.freeze=.13
   return
  }
+ if(k!=='barrage'&&wreck(m,a,b,k))return
  if(k==='ultimate')event(m,a,'beam','SKYBREAKER',b,3)
  else if(k==='quake'||k==='vortex')event(m,a,k,'',null,moves[k][3])
  else if(k==='barrage'&&dist<=10){
@@ -163,28 +166,6 @@ function drive(m,a,b,input,dt){
  }
  bound(a)
 }
-function brain(m,dt){
- const {q,p}=m,dir=angle(q,p),d=range(p,q)
- const input={face:dir}
- m.aiDelay-=dt
- if(m.elapsed<.65)return input
- if(q.flying!==(p.y>1.8)&&!q.stun)input.fly=true
- if(q.flying){input.up=p.y>q.y+.4;input.crouch=p.y<q.y-.4}
- if(d>1.48){input.x=Math.sin(dir);input.z=Math.cos(dir);input.sprint=d>6}
- if(m.defend>m.elapsed)input.guard=true
- else if(m.aiDelay<=0&&!q.action&&!q.stun){
-  const i=m.cycle++%9
-  m.aiDelay=.62+(i%3)*.28
-  if(q.fury>=100)input.ult=true
-  else if(i===3){m.defend=m.elapsed+.54;input.guard=true}
-  else if(i===6&&d>2)input.blink=true
-  else if(i===4&&!q.specialCD&&q.ki>=35)input.power=true
-  else if(d>2.25)input.bolt=true
-  else if(i===2||i===7)input.heavy=true
-  else input.light=true
- }
- return input
-}
 export function battle(m,input,dt,other){
  if(m.end)return
  if(m.freeze>0){m.freeze-=dt;m.buffer={...m.buffer,...input};return}
@@ -192,13 +173,15 @@ export function battle(m,input,dt,other){
  m.elapsed+=dt;m.time=Math.max(0,m.time-dt)
  const {p,q}=m
  drive(m,p,q,input,dt)
- if(q.hp)drive(m,q,p,other??(m.bot?brain(m,dt):{face:angle(q,p)}),dt)
+ if(q.hp)drive(m,q,p,other??(m.bot?tactics(m,dt):{face:angle(q,p)}),dt)
  separate(p,q)
+ collide(m,p);collide(m,q)
  const incoming=m.shots
  m.shots=[]
  const remaining=incoming.filter(s=>{
   const a=s.owner===p.id?p:q,b=a===q?p:q
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt
+  if(shotBlock(m,s))return false
   if(range(s,b)<.68&&Math.abs(s.y-b.y-1)<.92){strike(m,a,b,'bolt');return false}
   return (s.life-=dt)>0
  })

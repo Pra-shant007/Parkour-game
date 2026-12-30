@@ -2,7 +2,7 @@ import {body} from './src/motion.mjs'
 import {match,battle} from './src/fight.js'
 import assert from 'node:assert/strict'
 const create=(id=0,d=1.25,bot=false)=>{
- const m=match(body(),body(1),id,bot)
+ const m=match(body(),body(1),id,bot,0,0)
  m.p.x=m.q.x=m.p.z=0;m.q.z=d
  return m
 }

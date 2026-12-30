@@ -18,7 +18,7 @@ These are original stylized skeletal models with procedural movement and seconda
 
 ## Phase 3 • CPU duel
 
-Enter starts a 90-second duel against the next fighter in the roster. Knock them out or finish with more HP. R starts a fresh match. While locked, W approaches, S retreats, and A/D circle the opponent. Tab returns to free camera. Use ? to pause.
+Enter starts a 90-second duel. The selected arena determines which rival you face. Knock them out or finish with more HP. R starts a fresh match. While locked, W approaches, S retreats, and A/D circle the opponent. Tab returns to free camera. Use ? to pause.
 
 - Tap J three times in rhythm for jab, cross, spin kick. K launches your rival. Press V after contact to chase, then J for an aerial strike.
 - Hold L to block. Start guarding just before contact to counter a nearby strike or reflect a shot. Repeated heavy strikes break guard. Q dodges on the ground or in flight.
@@ -30,6 +30,16 @@ Enter starts a 90-second duel against the next fighter in the roster. Knock them
 - I costs 35 energy with a 4.5 second cooldown. Raahi closes distance with Solar Rush. Tara lifts nearby opponents with Monsoon Vortex. Veer deals heavy area damage with Quake Slam. Nova teleports into a three-hit Phase Barrage.
 - O fires Skybreaker when fury reaches 100. Damage taken and dealt builds fury. Overlapping beam windups cause a clash that repels both fighters.
 - The game uses synthesized impact and ability sounds. Matches run locally against a CPU. Free training and drills retain the original movement controls.
+
+## Phase 5 • Breakable cover
+
+Cycle the arena button for Spice Market, Kite Terrace or Midnight Bazaar. The three layouts share a rooftop ring. Each duel starts with four stalls and six crates. Crates absorb one shot and stalls absorb two. Dodge through them, use a heavy attack, or smash a rival into cover for four bonus damage. Hard knockback into the rim causes a bounce and five damage. Broken pieces are cosmetic. A rematch restores all cover.
+
+## Phase 6 • Arcade Cup
+
+Choose Rookie, Pro or Elite on the roster. A or Arcade Cup starts a three-fight run against the other fighters in order. Each stage uses its own arena and raises difficulty by one level up to Elite. CPU opponents route around cover, chase in the air and choose attacks by distance and available energy. Pro and Elite can respond to incoming attacks.
+
+R retries the current fight or advances after a victory. A stage win awards 500 points plus five per remaining HP, three per remaining second and a stage bonus of 0, 100 or 200. The total is rounded per stage. A completed cup saves the best local score per starting difficulty where browser storage is available. Esc leaves the current run.
 
 ## Development
 

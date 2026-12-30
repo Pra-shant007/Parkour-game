@@ -1,6 +1,15 @@
 #practice{margin-top:1.8vh;width:100%;padding:.65em;letter-spacing:.13em;font-size:clamp(10px,1vw,15px);border:1px solid #fff5;transform:skew(-5deg)}
 .combat,.duel :is(#mode,#plate,#tip,#race,[data-key=KeyF]){display:none}
 .duel .combat{display:block}
+#queue,#options{display:grid;grid-template-columns:1fr 1fr;gap:3%}
+#queue button{margin-top:2vh;font:clamp(15px,1.85vw,34px) title;padding:.46em;text-align:center;transform:skew(-5deg);border-radius:4px}
+#queue span{display:none}
+#cup{background:#8d39dc;box-shadow:0 5px #562094}
+#options button{margin-top:1.8vh;font-size:clamp(10px,.96vw,17px);padding:.65em 0;border:1px solid #fff5;transform:skew(-5deg)}
+#options button:after{content:' ›';color:var(--gold)}
+#round{position:absolute;white-space:nowrap;left:50%;top:15vh;transform:translateX(-50%);font-size:clamp(10px,1vw,16px);letter-spacing:.08em;background:#141122c9;border-radius:4px;padding:.45em .95em}
+@media(max-aspect-ratio:4/5){#queue button{margin-top:1vh}#practice,#options button{margin-top:1.15vh}main{bottom:2vh}}
+@media(max-height:520px){#round{top:20vh}#queue button{margin-top:1.2vh;padding:.27em}#practice,#options button{padding:.35em}}
 #match{pointer-events:none;position:fixed;inset:0}
 #bars{display:flex;align-items:center;justify-content:center;gap:2vw;padding:3vh 0;background:linear-gradient(#12091bdb,transparent)}
 .life{width:32vw;font:clamp(14px,2.2vw,30px) title;text-shadow:1px 2px #141026;letter-spacing:.02em;transform:skew(-7deg)}
