@@ -1,6 +1,7 @@
 import {step,bound,separate,clamp} from './motion.mjs'
 import {layout,collide,wreck,shotBlock} from './damage.js'
 import {tactics} from './cup.js'
+import {pulse} from './story.js'
 export const powers=['SOLAR RUSH','MONSOON VORTEX','QUAKE SLAM','PHASE BARRAGE']
 export const colors=[0xff6917,0x21efff,0x559aff,0xda65ff]
 // windup, duration, damage, reach, knockback
@@ -61,6 +62,7 @@ function strike(m,a,b,k){
    b.flying=false;b.grounded=false;b.vy=k==='quake'?6:9
   }
   a.hits=a.combo?a.hits+1:1;a.combo=1.15
+  a.longest=Math.max(a.longest||0,a.hits)
   event(m,b,'impact',k==='counter'?'COUNTER':'−'+amount,null,damage/10)
  }
  b.hp=Math.max(0,b.hp-amount)
@@ -168,8 +170,18 @@ function drive(m,a,b,input,dt){
 }
 export function battle(m,input,dt,other){
  if(m.end)return
- if(m.freeze>0){m.freeze-=dt;m.buffer={...m.buffer,...input};return}
- input={...m.buffer,...input};m.buffer=null
+ if(m.freeze>0){
+  m.freeze-=dt
+  for(const [key,keys] of [['buffer',input],['buffer2',other]]){
+   if(!keys)continue
+   const buffer=m[key]??={}
+   for(const k of ['light','heavy','guard','power','bolt','ult','dash','jump','blink','fly'])if(keys[k])buffer[k]=true
+  }
+  return
+ }
+ input={...input,...m.buffer};m.buffer=null
+ if(other)other={...other,...m.buffer2}
+ m.buffer2=null
  m.elapsed+=dt;m.time=Math.max(0,m.time-dt)
  const {p,q}=m
  drive(m,p,q,input,dt)
@@ -186,6 +198,7 @@ export function battle(m,input,dt,other){
   return (s.life-=dt)>0
  })
  m.shots.push(...remaining)
+ pulse(m,dt)
  if(!p.hp||!q.hp||!m.time){
   m.end=p.hp===q.hp?'DRAW':p.hp>q.hp?'VICTORY':'DEFEAT'
   m.shots=[]

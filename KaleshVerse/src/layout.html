@@ -8,20 +8,24 @@
 <label><i></i> SELECT FIGHTER &nbsp; <b id="index"></b></label>
 <h1></h1><div id="bio"></div>
 <section></section>
-<div id="colors"><span>OUTFIT</span><button aria-label="Original outfit"></button><button aria-label="Alternate outfit"></button><small>C</small></div>
+<div id="colors"><span>OUTFIT</span><button aria-label="Original outfit"></button><button aria-label="Alternate outfit"></button><button hidden aria-label="Champion outfit"></button><small>C</small><button id="story">★ STORY</button></div>
 <div id="queue"><button id="enter">FIGHT CPU <span>❯❯</span></button><button id="cup">ARCADE CUP</button></div>
 <div id="options"><button id="difficulty">CPU · PRO</button><button id="venue">SPICE MARKET</button></div>
-<button id="practice">FREE TRAINING &nbsp; / &nbsp; DRILLS</button>
+<div id="extras"><button id="practice">TRAINING</button><button id="versus">2 PLAYER</button><button id="stats">STATS</button></div>
 </main>
 <footer>↔ &nbsp; DRAG TO ROTATE</footer>
 </div>
+<div id="panel" hidden><article><strong id="heading"></strong><div id="detail"></div>
+<button id="launch">START DUEL</button><button id="dismiss">BACK</button></article></div>
 <div id="hud" hidden>
 <div id="match" hidden>
-<div id="round"></div>
+<div id="round"></div><div id="warning" hidden></div>
 <div id="bars"><div class="life"></div><strong id="clock"></strong><div class="life"></div></div>
 <div id="call"></div><div id="hits"></div>
 <div id="moves"></div>
-<div id="result" hidden><strong></strong><p></p><button id="again">REMATCH　 R</button><button id="back">ROSTER</button></div>
+<div id="dualKeys">P1　WASD　 F G H　 R T Y　　　 P2　↑ ↓ ← →　 J K L　 U I O</div>
+<div id="result" hidden><strong></strong><p></p><div id="summary"></div><button id="again">REMATCH　 R</button><button id="watch">▶ REPLAY</button><button id="back">ROSTER</button></div>
+<div id="cinema" hidden><button id="skip">END REPLAY　 ESC</button><div>INSTANT REPLAY　 /　 <span id="rate"></span></div><i></i></div>
 </div>
 <div id="plate"><img alt=""><div><strong></strong><div id="meter"></div></div></div>
 <div id="mode"></div><button id="race">DRILL</button><div id="trail" hidden></div>
@@ -30,6 +34,7 @@
 </div>
 <nav><button id="exit" hidden>ROSTER</button><button id="help" aria-label="Controls">?</button></nav>
 <div id="guide" hidden><article><strong>CONTROLS</strong>
+<div id="dualHelp"></div>
 <p><b>ARCADE CUP</b><br>A starts a three-rival run. Select the starting difficulty on the roster. Each win raises the difficulty up to Elite. R retries the current stage or advances after a win. Esc leaves the run. Win quickly with health left for bonus points.</p>
 <p><b>ROOFTOP RULES</b><br>Stalls absorb two shots, crates one. Dash through cover or smash it with a heavy. Knock opponents into props for 4 extra damage or into the rim for a 5 damage bounce.</p>
 <p><b>CPU DUEL • 90 SECONDS</b><br>J ×3　 Jab → Cross → Spin kick<br>K　 Launch • L　 Hold guard, time it for a counter or reflection<br>U　 Energy shot (15) • I　 Signature (35)<br>O　 Skybreaker beam at 100 fury<br>V　 Blink to rival (20) • G　 Toggle flight<br>Hold Space / E to rise / descend. Blink after launching a rival to follow up in the air. Q dodges attacks. Heavy strikes break guard.</p>

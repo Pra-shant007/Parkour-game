@@ -21,7 +21,7 @@ advance(p,{x:1,sprint:true},480);assert(Math.hypot(p.x,p.z)<=radius+.00001)
 let a=body(),b=body();separate(a,b);assert(Math.abs(a.x-b.x)>1)
 advance(a,{emote:true});assert(a.gesture>0);advance(a,{z:1});assert.equal(a.gesture,0)
 advance(a,{face:0,x:1},80);assert(Math.cos(a.heading)>.99)
-for(let i=0;i<4;i++)for(let alt of [true,false]){
+for(let i=0;i<4;i++)for(let alt of [true,false,2]){
  const model=fighter(i,alt),p=body(),{skinWeight:w,skinIndex:idx}=model.mesh.geometry.attributes
  const bones=model.mesh.skeleton.bones
  assert(bones.length>=20)
@@ -57,4 +57,4 @@ for(const [i,input] of [{x:1,sprint:true},{jump:true},{dash:true},{jump:true},{c
 }
 assert(ui.textContent.includes('BEST'))
 course.stop();assert(ui.hidden)
-console.log('Movement, collision, pose transitions, eight rig variants and seven drill gates passed')
+console.log('Movement, collision, pose transitions, twelve rig variants and seven drill gates passed')

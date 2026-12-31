@@ -9,12 +9,15 @@ import {market} from './market'
 import {venues} from './damage'
 import {animate,effects,soundOn} from './show'
 import {display,setup} from './hud'
+import {controls} from './versus'
+import {storyMatch,narrative,chapters} from './story'
+import {recorder,playback,recordScore} from './highlights'
 const $=s=>document.querySelector(s), canvas=$('#stage')
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.04,190)
 let renderer
 try{renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})}
 catch(e){$('#load').textContent='WebGL 2 unavailable. Enable hardware acceleration and reopen in Chrome or Edge.';throw e}
-const models=roster.map((_,i)=>[fighter(i),fighter(i,true)])
+const models=roster.map((_,i)=>[fighter(i),fighter(i,true),fighter(i,2)])
 for(const m of models.flat()){m.root.visible=false;scene.add(m.root)}
 scene.add(new T.HemisphereLight(0xffffff,0xffcfbb,1.95))
 const key=new T.DirectionalLight(0xfff4dc,2.08)
@@ -34,6 +37,68 @@ import {drill} from './drill'
 const world=arena(scene),trail=drill(scene,$('#trail'))
 let duel=false,m,camRange=0,lastFx=0,run=null,venue=0,difficulty=1
 const props=market(scene)
+let local=false,second=1,taps={},tape,clip=null,records=[],replayAngle=0
+try{
+ const saved=JSON.parse(localStorage.getItem('kv-records'))
+ if(Array.isArray(saved))records=saved
+}catch{}
+const keysTable='<table><tr><th>LOCAL DUEL</th><th>PLAYER 1</th><th>PLAYER 2</th></tr>'+
+ [['Move','W A S D','Arrow keys'],['Jump / Sprint','Space / L Shift','Enter / R Shift'],['Dodge / Duck','Q / E','. / slash'],['Strike / Heavy / Guard','F G H','J K L'],['Shot / Power / Ult','R T Y','U I O'],['Flight / Blink','Z X','N M']].map(row=>'<tr><td>'+row.join('</td><td>')+'</td></tr>').join('')+'</table>'
+let chapter=null,progress=[0,0,0,0]
+try{
+ const saved=JSON.parse(localStorage.getItem('kv-story'))
+ if(Array.isArray(saved))progress=progress.map((_,i)=>Number.isInteger(saved[i])&&saved[i]>=0&&saved[i]<=3?saved[i]:0)
+}catch{}
+function briefing(n){
+ $('#heading').textContent=chapters[n]
+ $('#detail').textContent=''
+ const opponent=roster[(id+n+1)%4].name
+ const thumb=document.createElement('img');thumb.src=portraits[(id+n+1)%4][n===2?2:0]
+ $('#detail').append(thumb)
+ $('#detail').insertAdjacentHTML('beforeend','<p><b>CHAPTER 0'+(n+1)+'　 /　 '+venues[n]+'</b></p><p>'+narrative(id,n,opponent)+'</p><p>'+roster[id].name+'　 VS　 '+opponent+'　 •　 '+(n===2?'BOSS':'DUEL')+'</p>')
+ $('#launch').hidden=false;$('#launch').textContent='FIGHT'
+ $('#panel').hidden=false
+ $('#launch').onclick=()=>{$('#panel').hidden=true;start(true,true,false,false,n)}
+}
+$('#story').onclick=()=>briefing(progress[id]%3)
+function panel(vs){
+ $('#launch').textContent='START DUEL'
+ $('#launch').onclick=()=>{$('#panel').hidden=true;start(true,true,false,true)}
+ $('#panel').hidden=false;$('#launch').hidden=!vs
+ $('#heading').textContent=vs?'LOCAL VERSUS':'FIGHTER RECORDS'
+ const el=$('#detail')
+ if(vs){
+  if(second===id)second=(id+1)%4
+  el.innerHTML='<p>P1　<b>'+roster[id].name+'</b>　　 /　　 '+venues[venue]+'</p> P2　'
+  roster.forEach((r,i)=>{
+   if(i===id)return
+   const b=document.createElement('button')
+   b.textContent=r.name;b.classList.toggle('chosen',second===i)
+   b.onclick=()=>{second=i;panel(true)}
+   el.append(b)
+  })
+  el.insertAdjacentHTML('beforeend',keysTable+'<p>One keyboard. Forward moves toward your rival. Esc leaves the duel.</p>')
+ }else{
+  el.innerHTML='<table><tr><th>FIGHTER</th><th>W</th><th>L</th><th>D</th><th>KO</th><th>BEST HIT</th><th>DMG</th></tr>'+
+   roster.map((r,i)=>'<tr><td>'+r.name+'</td>'+['wins','losses','draws','kos','best','damage'].map(k=>'<td>'+(Number(records[i]?.[k])||0)+'</td>').join('')+'</tr>').join('')+'</table><p>Completed fights on this browser. Local versus counts both players. Best hit shows your longest combo.</p>'
+ }
+}
+$('#versus').onclick=()=>panel(true)
+$('#stats').onclick=()=>panel(false)
+$('#dismiss').onclick=()=>$('#panel').hidden=true
+
+function endClip(){
+ clip=null;$('#cinema').hidden=true;$('#hud').classList.remove('replaying')
+ fx.reset();clear()
+}
+$('#skip').onclick=endClip
+$('#watch').onclick=()=>{
+ if(!tape?.frames.length)return
+ clear();fx.reset();clip=playback(tape.frames)
+ const {p,q}=tape.frames[0]
+ replayAngle=Math.atan2(q.x-p.x,p.z-q.z)
+ $('#cinema').hidden=false;$('#hud').classList.add('replaying')
+}
 $('#difficulty').onclick=()=>{
  difficulty=(difficulty+1)%3
  $('#difficulty').textContent='CPU · '+levels[difficulty]
@@ -43,11 +108,31 @@ $('#venue').onclick=()=>{
  $('#venue').textContent=venues[venue]
 }
 function advance(){
+ if(chapter!==null&&m.end==='VICTORY'){
+  const n=chapter+1;start(false)
+  if(n<3)briefing(n)
+  return
+ }
  if(run&&m.end)next(run)
  reset()
 }
 function finish(){
- if(!m.end||!run||m.reported)return
+ if(!m.end||m.reported)return
+ if(m.story){
+  m.reported=true
+  if(m.end==='VICTORY'){
+   progress[id]=Math.max(progress[id],chapter+1)
+   try{localStorage.setItem('kv-story',JSON.stringify(progress))}catch{}
+   $('#again').textContent=chapter===2?'EQUIP GOLD':'NEXT CHAPTER'
+   if(chapter===2){
+    choices[id]=2
+    $('#result strong').textContent='CHAMPION'
+    $('#result p').textContent=narrative(id,3)+' Gold outfit unlocked.'
+   }
+  }else $('#again').textContent='RETRY'
+  return
+ }
+ if(!run)return
  m.reported=true
  result(run,m)
  const key='kv-cup-'+run.level
@@ -68,19 +153,26 @@ function race(){
 }
 $('#race').onclick=()=>{if($('#race').textContent==='STOP')reset();else race()}
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
-const choices=[0,0,0,0],buttons=[],swatches=[...document.querySelectorAll('#colors button')]
+const choices=[0,0,0,0],buttons=[],swatches=[...document.querySelectorAll('#colors button:not(#story)')]
 let id=0,player,rival,p,q,yaw,pitch,zoom,locked,playing=false,t=1,turn=-.27
 let held={},once={},stickX=0,stickY=0,drag=null
 const clear=()=>{held={};once={};stickX=stickY=0;drag=null;$('#pad i').style.transform='';$('[data-key="ShiftLeft"]').classList.remove('active')}
 function reset(){
  trail.stop();$('#race').textContent='DRILL'
+ endClip();taps={};tape=duel?recorder():null
+ $('#hud').classList.toggle('local',local)
+ $('#dualHelp').innerHTML=local?keysTable:''
  clear();p=body();q=body(1);yaw=.32;pitch=.25;zoom=5.7;locked=duel;mode()
- const stage=run?.stage??venue
+ const stage=chapter??run?.stage??venue
  m=duel?match(p,q,id,true,stage,run?Math.min(2,difficulty+stage):difficulty):null
  if(duel){
-  rival.root.visible=false;rival=models[q.id][0];rival.root.visible=true
+  if(chapter!==null)storyMatch(m)
+  if(local){q.id=second;m.bot=false;m.local=true}
+  rival.root.visible=false;rival=models[q.id][m.boss?2:local?choices[q.id]:0];rival.root.visible=true
   $('#round').textContent=(run?'CUP '+(stage+1)+'/3  •  '+run.score+' PTS  /  ':'')+venues[stage]+'  /  '+levels[m.level]
-  $('#again').textContent='REMATCH　 R'
+  $('#again').textContent=local?'REMATCH':'REMATCH　 R'
+  if(local)$('#round').textContent='LOCAL VERSUS　 /　 '+venues[stage]
+  if(m.story)$('#round').textContent=(m.boss?'BOSS　 /　 ':'CHAPTER 0'+(stage+1)+'　 /　 ')+chapters[stage]
  }
  camRange=0;fx.reset()
  $('#hud').classList.toggle('duel',duel);$('#match').hidden=!duel
@@ -100,6 +192,9 @@ function select(n){
  $('#bio').textContent=r.title+'   •   '+r.style+'   /   '+r.place
  buttons.forEach((b,i)=>{b.classList.toggle('on',id===i);b.firstChild.src=portraits[i][choices[i]]})
  swatches.forEach((b,i)=>{b.classList.toggle('on',choices[id]===i);b.style.background=new T.Color(i?r.alt:r.main).getStyle()})
+ swatches[2].hidden=progress[id]!==3
+ swatches[2].style.background='#ffc538'
+ $('#story').textContent=progress[id]===3?'★ REPLAY STORY':'★ STORY '+(progress[id]+1)+'/3'
  turn=-.27
 }
 roster.forEach((r,i)=>{
@@ -109,7 +204,9 @@ roster.forEach((r,i)=>{
  b.onclick=()=>select(i);$('section').append(b);buttons.push(b)
 })
 swatches.forEach((b,i)=>b.onclick=()=>{choices[id]=i;select(id)})
-function start(go,fight=false,cup=false){
+function start(go,fight=false,cup=false,isLocal=false,n=null){
+ chapter=n
+ local=isLocal
  run=cup?circuit(id,difficulty):null
  duel=go&&fight
  if(duel)soundOn()
@@ -121,10 +218,11 @@ $('#enter').onclick=()=>start(true,true);$('#exit').onclick=$('#back').onclick=(
 $('#again').onclick=advance
 $('#cup').onclick=()=>start(true,true,true)
 $('#practice').onclick=()=>start(true)
-function guide(open){clear();$('#guide').hidden=!open;if(open)$('#close').focus();else document.activeElement.blur()}
+function guide(open){clear();taps={};$('#guide').hidden=!open;if(open)$('#close').focus();else document.activeElement.blur()}
 $('#help').onclick=()=>guide(true);$('#close').onclick=()=>guide(false)
 function press(k){
  held[k]=true
+ if(local){taps[k]=true;return}
  if(k==='Tab'){locked=!locked;mode()}
  if(k==='KeyR')advance()
  if(k==='KeyT'&&!duel)race()
@@ -135,6 +233,8 @@ function press(k){
  if(k==='KeyF')once.emote=true
 }
 window.onkeydown=e=>{
+ if(clip){if(e.code==='Escape')endClip();return}
+ if(!$('#panel').hidden){if(e.code==='Escape')$('#dismiss').click();return}
  if(!$('#guide').hidden){if(e.code==='Escape')guide(false);return}
  const k=e.code
  if(e.ctrlKey||e.metaKey||e.altKey)return
@@ -146,10 +246,10 @@ window.onkeydown=e=>{
  if(k==='KeyA')start(true,true,true)
  if(k==='ArrowLeft'||k==='ArrowRight')select(id+(k==='ArrowRight'?1:-1))
  if(/^Digit[1-4]$/.test(k))select(+k[5]-1)
- if(k==='KeyC')swatches[1-choices[id]].click()
+ if(k==='KeyC')swatches[(choices[id]+1)%(progress[id]===3?3:2)].click()
 }
 window.onkeyup=e=>held[e.code]=false
-window.onblur=clear
+window.onblur=()=>{clear();taps={}}
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e}
 canvas.onpointermove=e=>{
  if(drag?.pointerId!==e.pointerId)return
@@ -188,12 +288,20 @@ function tick(dt){
  const dx=q.x-p.x,dz=q.z-p.z
  if(locked)yaw+=delta(yaw,Math.atan2(dx,-dz))*(1-Math.exp(-11*dt))
  else yaw+=(keyVal('ArrowRight')-keyVal('ArrowLeft'))*dt*2.7
- pitch=clamp(pitch+(keyVal('ArrowDown')-keyVal('ArrowUp'))*dt,.03,.88)
+ if(!local)pitch=clamp(pitch+(keyVal('ArrowDown')-keyVal('ArrowUp'))*dt,.03,.88)
  const f=keyVal('KeyW')-keyVal('KeyS')+stickY,r=keyVal('KeyD')-keyVal('KeyA')+stickX
  const s=Math.sin(yaw),c=Math.cos(yaw)
  const input={x:s*f+c*r,z:s*r-c*f,sprint:held.ShiftLeft||held.ShiftRight,crouch:held.KeyE,face:locked?Math.atan2(dx,dz):undefined,...once}
  if(duel){
-  battle(m,{guard:held.KeyL,up:held.Space,...input},dt)
+  if(m.end)return
+  if(local)battle(m,controls(0,held,taps,p,q),dt,controls(1,held,taps,q,p))
+  else battle(m,{guard:held.KeyL,up:held.Space,...input},dt)
+  taps={}
+  tape.capture(m,dt)
+  if(m.end){
+   recordScore(records,m)
+   try{localStorage.setItem('kv-records',JSON.stringify(records))}catch{}
+  }
   once={}
   return
  }
@@ -202,7 +310,8 @@ function tick(dt){
  step(q,{face:Math.atan2(-dx,-dz)},dt);separate(p,q)
  trail.update(p,dt,yaw)
 }
-function draw(){
+function draw(){renderFrame(m,p,q)}
+function renderFrame(m,p,q){
  const w=innerWidth,h=innerHeight,a=w/h,narrow=a<.8
  cam.clearViewOffset();cam.aspect=a
  if(!playing){
@@ -220,26 +329,33 @@ function draw(){
   $('#meter').style.transform='scaleX('+(1-p.cool/.85)+')'
   if(duel){
    animate(player,p);animate(rival,q)
-   if(locked){
+   if(locked||clip){
     const dist=Math.hypot(p.x-q.x,p.z-q.z)
-    const theta=yaw+(narrow?.44:1.07)
-    const range=Math.max(zoom*.78,3.45+dist*(narrow?1.04:.55)+Math.abs(p.y-q.y)*.68)
+    const theta=clip?replayAngle+(narrow?.2:.79)+clip.position*(narrow?.43:.65):yaw+(narrow?.44:1.07)
+    const range=Math.max(clip?4.7:zoom*.78,3.45+dist*(narrow?1.25:.55)+Math.abs(p.y-q.y)*.68)
     const x=(p.x+q.x)/2,y0=1.06+(p.y+q.y)*.5,z=(p.z+q.z)/2
     cam.position.set(x-range*Math.sin(theta)*Math.cos(pitch),y0+range*Math.sin(pitch),z+range*Math.cos(theta)*Math.cos(pitch))
     cam.lookAt(x,y0,z);camRange=Math.max(0,range-dist*.53)
    }
-   display(m,locked);finish()
+   if(!clip){display(m,locked);finish();tape.rendered()}
    fx.update(m,Math.min(.075,t-lastFx),cam);lastFx=t
   }
  }
  cam.updateProjectionMatrix()
  const theme=duel?m.stage:playing?0:venue
  props(duel?m:{stage:theme,props:[]},cam)
- world.update(t,cam,duel&&locked?camRange:playing?zoom:0,theme);renderer.render(scene,cam)
+ world.update(t,cam,duel&&(locked||clip)?camRange:playing?zoom:0,theme);renderer.render(scene,cam)
 }
 let last=performance.now(),acc=0
 function frame(now){
- if($('#guide').hidden){
+ if(clip){
+  const dt=Math.min(.12,(now-last)/1000);t+=dt
+  const snapshot=clip.update(dt)
+  $('#cinema i').style.transform='scaleX('+Math.min(1,clip.position)+')'
+  $('#rate').textContent=clip.position>.82?'SLOW MOTION':'LAST EXCHANGE'
+  renderFrame(snapshot,snapshot.p,snapshot.q)
+  if(clip.done)endClip()
+ }else if($('#guide').hidden){
   acc+=Math.min(.12,(now-last)/1000)
   while(acc>=1/120){tick(1/120);acc-=1/120}
   draw()

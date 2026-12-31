@@ -9,7 +9,7 @@ const ink=0x171822, black=0x0c0e16, chalk=0xffebcb, gold=0xffbb46
 const PI=Math.PI,S=Math.sin,C=Math.cos
 export function fighter(id,variant=false){
  const spec=roster[id],{skin,hair}=spec
- const main=variant?spec.alt:spec.main,accent=spec.accent
+ const main=variant===2?0x181429:variant?spec.alt:spec.main,accent=variant===2?0xffcb51:spec.accent
  const girl=id===1,big=id===2,neo=id===3
  const wide=big?1.27:girl?.87:1,bulk=big?1.2:girl?.87:1
  const root=new T.Group(),bones=[],pos=[],norm=[],colors=[],indices=[],weights=[],tri=[]

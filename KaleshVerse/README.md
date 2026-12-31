@@ -41,6 +41,29 @@ Choose Rookie, Pro or Elite on the roster. A or Arcade Cup starts a three-fight 
 
 R retries the current fight or advances after a victory. A stage win awards 500 points plus five per remaining HP, three per remaining second and a stage bonus of 0, 100 or 200. The total is rounded per stage. A completed cup saves the best local score per starting difficulty where browser storage is available. Esc leaves the current run.
 
+## Phase 7 • Local versus
+
+Select a fighter, choose 2 Player, pick a different rival, then press Start Duel. Both players share one physical keyboard and the same camera. Forward moves toward the rival. Open ? to pause and check both sets of controls.
+
+| Action | P1 | P2 |
+| --- | --- | --- |
+| Movement | WASD | Arrow keys |
+| Strike / Heavy / Guard | F G H | J K L |
+| Shot / Signature / Ultimate | R T Y | U I O |
+| Flight / Blink | Z X | N M |
+| Jump / Sprint | Space / Left Shift | Enter / Right Shift |
+| Dodge / Crouch | Q / E | Period / Slash |
+
+Keyboard hardware may limit simultaneous key presses. Single-player modes support touch controls.
+
+## Phase 8 • Replay and records
+
+Select Replay after a match to review up to six seconds of the last exchange with a moving camera and slow finish. Esc returns to the result. The clip stays in memory until leaving or restarting the fight. Stats on the roster tracks wins, losses, draws, knockouts, longest combos and damage for human-controlled fighters. Both sides count in local versus.
+
+## Story • Last Light
+
+Choose Story on the roster to start or resume the selected fighter's three chapters. Each fighter has an introduction and ending. Progress is stored per fighter in the current browser when local storage is available. During the 160 HP boss fight, jump, dodge or fly to avoid the pulse. Guard reduces damage. Below half health the champion uses faster pulses. Win to unlock the black and gold outfit. C cycles unlocked outfits.
+
 ## Development
 
 Use Node.js and npm. Run `npm ci`, `npm run build`, then `npm test`. Run `node browser.cjs` with Edge installed for a local file smoke test and screenshots. The browser checks use software WebGL. The in-game inspection hook is available only with #test in the URL.
