@@ -18,10 +18,10 @@ const point=a=>({x:a.x,z:a.z,y:a.y+1})
 function init(a,id){
  Object.assign(a,{id,hp:120,ki:100,fury:0,armor:100,guard:false,parry:0,guardCD:0,
  flying:false,alt:0,stun:0,inv:0,blinkCD:0,boltCD:0,specialCD:0,action:null,
- chain:0,window:0,hits:0,combo:0,push:0,queued:null})
+ chain:0,window:0,hits:0,longest:0,combo:0,push:0,queued:null})
 }
 export function match(p,q,id,bot=true,stage=0,level=1){
- init(p,id);init(q,(id+stage+1)%4)
+ init(p,id);init(q,(id+stage+1)%4);p.slot=0;q.slot=1
  return {p,q,bot,stage,level,props:layout(stage),time:90,freeze:0,events:[],shots:[],end:'',aiDelay:.95,cycle:0,elapsed:0}
 }
 function event(m,a,type,name='',b=null,size=1){
@@ -73,7 +73,7 @@ function strike(m,a,b,k){
 }
 function projectile(a,b){
  const d=Math.hypot(range(a,b),b.y-a.y)||1
- return {...point(a),owner:a.id,vx:(b.x-a.x)*17/d,vy:(b.y-a.y)*17/d,vz:(b.z-a.z)*17/d,life:1.5}
+ return {...point(a),owner:a.id,slot:a.slot,vx:(b.x-a.x)*17/d,vy:(b.y-a.y)*17/d,vz:(b.z-a.z)*17/d,life:1.5}
 }
 function resolve(m,a,b,k){
  const dist=range(a,b),dy=Math.abs(a.y-b.y)
@@ -191,7 +191,7 @@ export function battle(m,input,dt,other){
  const incoming=m.shots
  m.shots=[]
  const remaining=incoming.filter(s=>{
-  const a=s.owner===p.id?p:q,b=a===q?p:q
+  const a=(s.slot===undefined?s.owner===p.id:s.slot===0)?p:q,b=a===q?p:q
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt
   if(shotBlock(m,s))return false
   if(range(s,b)<.68&&Math.abs(s.y-b.y-1)<.92){strike(m,a,b,'bolt');return false}

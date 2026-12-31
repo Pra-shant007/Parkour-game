@@ -37,7 +37,7 @@ export function recordScore(records,m){
  if(!m.end||m.scored)return
  m.scored=true
  for(const [a,b] of [[m.p,m.q],[m.q,m.p]]){
-  if(m.bot&&a===m.q)continue
+  if((m.bot||m.online)&&a===m.q)continue
   const entry=records[a.id]??={wins:0,losses:0,draws:0,kos:0,best:0,damage:0}
   entry[a.hp>b.hp?'wins':a.hp<b.hp?'losses':'draws']++
   if(!b.hp&&a.hp)entry.kos++

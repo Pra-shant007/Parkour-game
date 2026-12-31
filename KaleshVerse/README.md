@@ -2,6 +2,16 @@
 
 Open **index.html** in Edge or Chrome with WebGL 2 enabled. The game runs from the file, offline. The build includes the models, arena, Three.js and Barlow fonts. See THIRD_PARTY.txt for notices.
 
+## Private matches over the internet
+
+1. Both players open the same updated index.html in a regular Edge or Chrome window. Pick your fighters and outfits. The host picks the arena.
+2. The host selects **Private Match → Create Room → Copy Code**. Send the 16-character code to one friend privately. Keep the game open in the foreground.
+3. The friend opens **Private Match**, pastes the code and presses **Join**. Read out the five-character player ID suffix and compare it with the host's request before the host chooses **Accept & Fight**.
+4. Both players use the normal single-player keyboard or touch controls. Your own health is on the left. If both players picked identical outfits on the same fighter, the guest uses a contrasting outfit for this match.
+5. Both must accept a rematch. Esc or Roster ends the session. Create a fresh room if disconnected. The round continues while you view controls.
+
+Rooms are for two trusted players. The bundled PeerJS client contacts a public signaling service when creating or joining. WebRTC peers can see network addresses. The host's browser runs the simulation and sends combat updates, so keep that tab active. Network policies and restrictive NAT can prevent a connection. Try a different network if joining times out. Offline modes still work without an internet connection.
+
 ## Phase 1 • Free training
 
 Move with WASD, hold Shift to sprint, E to duck, Q to dodge. The gold bar recharges after a dodge. Press Space to jump, then again in the air to flip. Drag to look around or use arrow keys. Scroll to zoom. Tab locks the camera and stance onto a passive practice partner. R resets both fighters. Esc returns to selection. The ? button pauses training and shows controls.
@@ -65,6 +75,8 @@ Select Replay after a match to review up to six seconds of the last exchange wit
 Choose Story on the roster to start or resume the selected fighter's three chapters. Each fighter has an introduction and ending. Progress is stored per fighter in the current browser when local storage is available. During the 160 HP boss fight, jump, dodge or fly to avoid the pulse. Guard reduces damage. Below half health the champion uses faster pulses. Win to unlock the black and gold outfit. C cycles unlocked outfits.
 
 ## Development
+
+Run `npm run test:rooms` for two isolated Edge sessions with a temporary loopback signaling server. Use `npm run test:live` to run the same checks via public signaling. These tests run on a single machine. The browser test forces the last knockout after real hits to check both result screens and the rematch handshake.
 
 Use Node.js and npm. Run `npm ci`, `npm run build`, then `npm test`. Run `node browser.cjs` with Edge installed for a local file smoke test and screenshots. The browser checks use software WebGL. The in-game inspection hook is available only with #test in the URL.
 

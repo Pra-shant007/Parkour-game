@@ -10,6 +10,7 @@ import {venues} from './damage'
 import {animate,effects,soundOn} from './show'
 import {display,setup} from './hud'
 import {controls} from './versus'
+import {rooms} from './rooms'
 import {storyMatch,narrative,chapters} from './story'
 import {recorder,playback,recordScore} from './highlights'
 const $=s=>document.querySelector(s), canvas=$('#stage')
@@ -108,6 +109,7 @@ $('#venue').onclick=()=>{
  $('#venue').textContent=venues[venue]
 }
 function advance(){
+ if(net.active){net.again();return}
  if(chapter!==null&&m.end==='VICTORY'){
   const n=chapter+1;start(false)
   if(n<3)briefing(n)
@@ -157,21 +159,56 @@ const choices=[0,0,0,0],buttons=[],swatches=[...document.querySelectorAll('#colo
 let id=0,player,rival,p,q,yaw,pitch,zoom,locked,playing=false,t=1,turn=-.27
 let held={},once={},stickX=0,stickY=0,drag=null
 const clear=()=>{held={};once={};stickX=stickY=0;drag=null;$('#pad i').style.transform='';$('[data-key="ShiftLeft"]').classList.remove('active')}
+let friend,roomStage
+const net=rooms({
+ pick:()=>({id,skin:choices[id],stage:venue}),sound:soundOn,
+ start(opponent,arena){
+  friend=opponent;roomStage=arena
+  $('#guide').hidden=true;start(true,true)
+ },
+ stop:()=>{ $('#guide').hidden=true;start(false) },
+ ended:()=>!!m?.end,
+ receive(data,apply){
+  if(!m?.online||m.end)return
+  if(!apply(m,data))return
+  tape.capture(m,1/30)
+  if(m.end)saveResult()
+ }
+})
+function saveResult(){
+ recordScore(records,m)
+ try{localStorage.setItem('kv-records',JSON.stringify(records))}catch{}
+}
 function reset(){
  trail.stop();$('#race').textContent='DRILL'
  endClip();taps={};tape=duel?recorder():null
  $('#hud').classList.toggle('local',local)
  $('#dualHelp').innerHTML=local?keysTable:''
  clear();p=body();q=body(1);yaw=.32;pitch=.25;zoom=5.7;locked=duel;mode()
- const stage=chapter??run?.stage??venue
+ const stage=net.active?roomStage:chapter??run?.stage??venue
+ $('#latency').hidden=!net.active;$('#latency').textContent='ONLINE'
  m=duel?match(p,q,id,true,stage,run?Math.min(2,difficulty+stage):difficulty):null
  if(duel){
   if(chapter!==null)storyMatch(m)
   if(local){q.id=second;m.bot=false;m.local=true}
-  rival.root.visible=false;rival=models[q.id][m.boss?2:local?choices[q.id]:0];rival.root.visible=true
+  let opponentSkin=m.boss?2:local?choices[q.id]:0
+  if(net.active){
+   m.online=true;m.bot=false;q.id=friend.id;opponentSkin=friend.skin
+   if(q.id===id&&opponentSkin===choices[id]){
+    const alternate=(choices[id]+1)%2
+    if(net.host)opponentSkin=alternate
+    else{player.root.visible=false;player=models[id][alternate];player.root.visible=true}
+   }
+   if(!net.host){
+    const startPos=body(1)
+    Object.assign(p,startPos);Object.assign(q,body());yaw+=Math.PI
+   }
+  }
+  rival.root.visible=false;rival=models[q.id][opponentSkin];rival.root.visible=true
   $('#round').textContent=(run?'CUP '+(stage+1)+'/3  •  '+run.score+' PTS  /  ':'')+venues[stage]+'  /  '+levels[m.level]
   $('#again').textContent=local?'REMATCH':'REMATCH　 R'
   if(local)$('#round').textContent='LOCAL VERSUS　 /　 '+venues[stage]
+  if(net.active)$('#round').textContent='PRIVATE DUEL　 /　 '+venues[stage]
   if(m.story)$('#round').textContent=(m.boss?'BOSS　 /　 ':'CHAPTER 0'+(stage+1)+'　 /　 ')+chapters[stage]
  }
  camRange=0;fx.reset()
@@ -205,6 +242,7 @@ roster.forEach((r,i)=>{
 })
 swatches.forEach((b,i)=>b.onclick=()=>{choices[id]=i;select(id)})
 function start(go,fight=false,cup=false,isLocal=false,n=null){
+ if(!go&&net.active)net.close()
  chapter=n
  local=isLocal
  run=cup?circuit(id,difficulty):null
@@ -233,6 +271,11 @@ function press(k){
  if(k==='KeyF')once.emote=true
 }
 window.onkeydown=e=>{
+ if(net.visible){
+  if(e.code==='Escape')net.close()
+  if(e.code==='Enter'&&e.target===$('#roomCode'))$('#joinRoom').click()
+  return
+ }
  if(clip){if(e.code==='Escape')endClip();return}
  if(!$('#panel').hidden){if(e.code==='Escape')$('#dismiss').click();return}
  if(!$('#guide').hidden){if(e.code==='Escape')guide(false);return}
@@ -294,14 +337,19 @@ function tick(dt){
  const input={x:s*f+c*r,z:s*r-c*f,sprint:held.ShiftLeft||held.ShiftRight,crouch:held.KeyE,face:locked?Math.atan2(dx,dz):undefined,...once}
  if(duel){
   if(m.end)return
-  if(local)battle(m,controls(0,held,taps,p,q),dt,controls(1,held,taps,q,p))
+  if(net.active){
+   const keys={guard:held.KeyL,up:held.Space,...input}
+   if(!net.host){net.input(keys);once={};return}
+   battle(m,keys,dt,net.remote())
+   net.broadcast(m,dt)
+  }else if(local)battle(m,controls(0,held,taps,p,q),dt,controls(1,held,taps,q,p))
   else battle(m,{guard:held.KeyL,up:held.Space,...input},dt)
   taps={}
   tape.capture(m,dt)
-  if(m.end){
-   recordScore(records,m)
-   try{localStorage.setItem('kv-records',JSON.stringify(records))}catch{}
-  }
+  if(m.end)saveResult()
+
+
+
   once={}
   return
  }
@@ -337,7 +385,7 @@ function renderFrame(m,p,q){
     cam.position.set(x-range*Math.sin(theta)*Math.cos(pitch),y0+range*Math.sin(pitch),z+range*Math.cos(theta)*Math.cos(pitch))
     cam.lookAt(x,y0,z);camRange=Math.max(0,range-dist*.53)
    }
-   if(!clip){display(m,locked);finish();tape.rendered()}
+   if(!clip){display(m,locked);finish();tape.rendered();net.rendered()}
    fx.update(m,Math.min(.075,t-lastFx),cam);lastFx=t
   }
  }
@@ -355,7 +403,7 @@ function frame(now){
   $('#rate').textContent=clip.position>.82?'SLOW MOTION':'LAST EXCHANGE'
   renderFrame(snapshot,snapshot.p,snapshot.q)
   if(clip.done)endClip()
- }else if($('#guide').hidden){
+ }else if($('#guide').hidden||net.active){
   acc+=Math.min(.12,(now-last)/1000)
   while(acc>=1/120){tick(1/120);acc-=1/120}
   draw()

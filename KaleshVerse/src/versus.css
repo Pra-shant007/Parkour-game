@@ -1,4 +1,19 @@
 #extras{display:grid;grid-template-columns:1fr 1fr .7fr;gap:3%}
+#online{width:100%;margin-top:1.7vh;background:linear-gradient(110deg,#0e7592,#114264);border:1px solid #4fe0ed;padding:.46em .88em;font:clamp(16px,1.37vw,26px) title;transform:skew(-5deg);text-align:left;border-radius:4px}
+#online span{float:right;color:#7ff5fe;font:clamp(10px,.92vw,15px) bodytype;letter-spacing:.11em;padding-top:.3em}
+#rooms{position:fixed;inset:0;display:grid;place-items:center;background:#0b091ad9;z-index:8}
+#rooms article{width:min(520px,94vw);border-color:#52e3ee}
+#rooms strong{display:block;font-size:clamp(28px,4vw,46px);margin:10px 0}
+#rooms label,#netName{color:#79f8ff;letter-spacing:.1em;font-size:12px}
+#rooms button{padding:12px 15px;border-radius:4px;border:1px solid #fff4;font-size:13px}
+#rooms #createRoom,#rooms #accept,#rooms #joinRoom{background:var(--gold);color:#191427}
+#createRoom{width:100%;margin-top:20px}
+.codeLine{display:flex;gap:6px;margin:12px 0}
+.codeLine input{width:0;flex:1;min-width:0;background:#0b0b14;border:1px solid #fff5;border-radius:4px;color:white;user-select:text;touch-action:auto;font:bold clamp(12px,2vw,18px) monospace;letter-spacing:.045em;padding:9px}
+.note{font-size:12px;color:#c7c4d7}
+#latency{position:absolute;left:2vw;bottom:2vh;background:#121020dd;color:#6ffff3;padding:5px 10px;font-size:12px}
+@media(max-height:540px){#online{padding:.15em .6em}#rooms article{padding:14px}#rooms strong{font-size:22px}#rooms p{margin:5px 0}}
+@media(max-width:420px){#rooms article{padding:16px}#rooms button{padding:10px}#online{padding:.25em .6em}}
 #colors #story{margin-left:auto;background:#fcbe34;color:#171023;border-radius:3px;width:auto;height:auto;padding:.4em .86em;border:none;font-size:clamp(10px,1vw,16px)}
 #detail img{float:right;max-width:27%;background:linear-gradient(145deg,#e05c23,#231531);margin:12px;border-radius:5px}
 #warning{position:absolute;top:30%;left:50%;transform:translateX(-50%);padding:8px 15px;border:2px solid #ffbd51;background:#aa2116;white-space:nowrap}

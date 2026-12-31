@@ -19,7 +19,7 @@ export function display(m,locked){
  const {p,q}=m
  document.querySelectorAll('.life').forEach((el,i)=>{
   const a=i?q:p
-  const tag=roster[a.id].name+'　'+a.hp+' HP　'+(m.local?i?'P2':'P1':i?'CPU':locked?'LOCK':'FREE')
+  const tag=roster[a.id].name+'　'+a.hp+' HP　'+(m.online?i?'VS':'YOU':m.local?i?'P2':'P1':i?'CPU':locked?'LOCK':'FREE')
   if(el.firstChild.textContent!==tag)el.firstChild.textContent=tag
   const bars=[a.hp/(a.maxHP||120),a.ki/100,a.fury/100,a.armor/100]
   bars.forEach((v,j)=>el.children[j+1].style.transform='scaleX('+v+')')

@@ -10,6 +10,7 @@
 <section></section>
 <div id="colors"><span>OUTFIT</span><button aria-label="Original outfit"></button><button aria-label="Alternate outfit"></button><button hidden aria-label="Champion outfit"></button><small>C</small><button id="story">★ STORY</button></div>
 <div id="queue"><button id="enter">FIGHT CPU <span>❯❯</span></button><button id="cup">ARCADE CUP</button></div>
+<button id="online">PRIVATE MATCH　<span>ONLINE　1V1　↗</span></button>
 <div id="options"><button id="difficulty">CPU · PRO</button><button id="venue">SPICE MARKET</button></div>
 <div id="extras"><button id="practice">TRAINING</button><button id="versus">2 PLAYER</button><button id="stats">STATS</button></div>
 </main>
@@ -17,9 +18,20 @@
 </div>
 <div id="panel" hidden><article><strong id="heading"></strong><div id="detail"></div>
 <button id="launch">START DUEL</button><button id="dismiss">BACK</button></article></div>
+<div id="rooms" hidden><article>
+<label>ONLINE　 /　 PRIVATE 1V1</label><strong>PLAY WITH A FRIEND</strong>
+<div id="netName"></div>
+<div id="lobby"><button id="createRoom">＋　CREATE ROOM</button>
+<div class="codeLine"><input id="roomCode" type="text" aria-label="Friend's room code" placeholder="PASTE ROOM CODE" maxlength="32" spellcheck="false" autocomplete="off"><button id="joinRoom">JOIN</button></div></div>
+<div id="invite" hidden><div class="codeLine"><input id="secret" aria-label="Your room code" readonly><button id="copyRoom">COPY CODE</button></div></div>
+<p id="netStatus" role="status"></p>
+<div id="approve" hidden><button id="accept">ACCEPT & FIGHT</button><button id="decline">DECLINE</button></div>
+<p class="note">Both players need the same build. The host chooses the arena. PeerJS connects your browsers. Only play with trusted friends as peers can see network addresses.</p>
+<button id="leaveRoom">CLOSE ROOM & BACK</button>
+</article></div>
 <div id="hud" hidden>
 <div id="match" hidden>
-<div id="round"></div><div id="warning" hidden></div>
+<div id="round"></div><div id="warning" hidden></div><div id="latency" hidden></div>
 <div id="bars"><div class="life"></div><strong id="clock"></strong><div class="life"></div></div>
 <div id="call"></div><div id="hits"></div>
 <div id="moves"></div>
