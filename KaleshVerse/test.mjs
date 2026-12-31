@@ -24,7 +24,7 @@ advance(a,{face:0,x:1},80);assert(Math.cos(a.heading)>.99)
 for(let i=0;i<4;i++)for(let alt of [true,false,2]){
  const model=fighter(i,alt),p=body(),{skinWeight:w,skinIndex:idx}=model.mesh.geometry.attributes
  const bones=model.mesh.skeleton.bones
- assert(bones.length>=20)
+ assert(bones.length>=18&&bones.includes(model.head)) // Facial animation now uses morph targets.
  for(let j=0;j<w.count;j++){
   assert(Math.abs(w.getX(j)+w.getY(j)-1)<1e-5)
   assert(idx.getX(j)<bones.length&&idx.getY(j)<bones.length)

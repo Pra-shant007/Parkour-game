@@ -2,6 +2,10 @@ import * as T from 'three'
 import {body,step,separate,clamp,delta,damp} from './motion.mjs'
 import {pose} from './pose'
 import {fighter,roster} from './rig'
+import {creatorPhotos} from './creator-data'
+import {creatorHeads} from './faces'
+import {voices} from './voices'
+import {drill} from './drill'
 import {arena} from './arena'
 import {match,battle} from './fight'
 import {circuit,levels,next,result} from './cup'
@@ -18,7 +22,21 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.04,190)
 let renderer
 try{renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})}
 catch(e){$('#load').textContent='WebGL 2 unavailable. Enable hardware acceleration and reopen in Chrome or Edge.';throw e}
+async function boot(){
+const voice=voices()
+window.addEventListener('pointerdown',voice.unlock,{capture:true})
+window.addEventListener('keydown',voice.unlock,{capture:true})
+const textures={},loader=new T.TextureLoader()
+await Promise.all(Object.entries(creatorPhotos).map(async ([name,url])=>{textures[name]=await loader.loadAsync(url)}))
 const models=roster.map((_,i)=>[fighter(i),fighter(i,true),fighter(i,2)])
+for(let j=0;j<3;j++){
+ const kit=creatorHeads(T,new T.Group(),textures)
+ kit.forEach((face,i)=>{
+  const r=models[i][j]
+  face.scale.setScalar(1.55);face.position.set(0,.028,.018)
+  r.head.add(face);r.face=face
+ })
+}
 for(const m of models.flat()){m.root.visible=false;scene.add(m.root)}
 scene.add(new T.HemisphereLight(0xffffff,0xffcfbb,1.95))
 const key=new T.DirectionalLight(0xfff4dc,2.08)
@@ -34,7 +52,7 @@ const portraits=models.map(pair=>pair.map(m=>{
 }))
 scene.remove(key,scene.children.find(c=>c.isHemisphereLight))
 renderer.localClippingEnabled=true
-import {drill} from './drill'
+
 const world=arena(scene),trail=drill(scene,$('#trail'))
 let duel=false,m,camRange=0,lastFx=0,run=null,venue=0,difficulty=1
 const props=market(scene)
@@ -180,6 +198,7 @@ function saveResult(){
  try{localStorage.setItem('kv-records',JSON.stringify(records))}catch{}
 }
 function reset(){
+ voice.reset()
  trail.stop();$('#race').textContent='DRILL'
  endClip();taps={};tape=duel?recorder():null
  $('#hud').classList.toggle('local',local)
@@ -215,6 +234,7 @@ function reset(){
  $('#hud').classList.toggle('duel',duel);$('#match').hidden=!duel
  $('#result').hidden=true;$('#call').textContent='';$('#hits').textContent=''
  if(duel)display(m,locked)
+ if(playing)voice.play(player,'intro',true)
 }
 function mode(){$('#mode').textContent=locked?'LOCKED  /  '+roster[rival.id].name:'FREE TRAINING'}
 function select(n){
@@ -224,6 +244,7 @@ function select(n){
  player.root.visible=true;rival.root.visible=playing
  const r=roster[id]
  $('h1').textContent=$('#plate strong').textContent=r.name
+ $('h1').style.fontSize='calc(var(--u)*'+(r.name.length>=12?5:r.name.length>=10?6.1:7.7)+')'
  $('#plate img').src=portraits[id][choices[id]]
  $('#index').textContent='0'+(id+1)+' / 04'
  $('#bio').textContent=r.title+'   •   '+r.style+'   /   '+r.place
@@ -238,7 +259,7 @@ roster.forEach((r,i)=>{
  const b=document.createElement('button')
  b.innerHTML='<img alt=""><span>'+r.name+'</span>'
  b.style.background='linear-gradient(145deg,'+new T.Color(r.main).getStyle()+',#25172a)'
- b.onclick=()=>select(i);$('section').append(b);buttons.push(b)
+ b.onclick=()=>{select(i);voice.play(player,'intro',true)};$('section').append(b);buttons.push(b)
 })
 swatches.forEach((b,i)=>b.onclick=()=>{choices[id]=i;select(id)})
 function start(go,fight=false,cup=false,isLocal=false,n=null){
@@ -252,6 +273,7 @@ function start(go,fight=false,cup=false,isLocal=false,n=null){
  select(id);reset();document.activeElement.blur()
 }
 start(false)
+$('#hear').onclick=()=>voice.play(player,'intro',true)
 $('#enter').onclick=()=>start(true,true);$('#exit').onclick=$('#back').onclick=()=>start(false)
 $('#again').onclick=advance
 $('#cup').onclick=()=>start(true,true,true)
@@ -356,10 +378,20 @@ function tick(dt){
  step(p,input,dt)
  once={}
  step(q,{face:Math.atan2(-dx,-dz)},dt);separate(p,q)
+ const inDrill=trail.target.visible
  trail.update(p,dt,yaw)
+ if(inDrill&&!trail.target.visible)voice.play(player,'mission',true)
 }
 function draw(){renderFrame(m,p,q)}
+let faceTime=0
 function renderFrame(m,p,q){
+ const dt=Math.min(.12,t-faceTime);faceTime=t
+ voice.update(player,playing?p:{time:t,run:0,air:0},dt,playing&&!clip&&!m?.end)
+ if(duel)voice.update(rival,q,dt,!clip&&!m.end)
+ if(!clip&&m?.end&&!m.spoken){
+  m.spoken=true
+  voice.play(m.end==='DEFEAT'?rival:player,'mission',true)
+ }
  const w=innerWidth,h=innerHeight,a=w/h,narrow=a<.8
  cam.clearViewOffset();cam.aspect=a
  if(!playing){
@@ -413,3 +445,5 @@ function frame(now){
 draw();$('#load').hidden=true
 if(location.hash==='#test')window.inspectGame=()=>({p,q,id,choices,locked,playing,yaw,m,run,tri:renderer.info.render.triangles})
 requestAnimationFrame(frame)
+}
+boot().catch(e=>{$('#load').textContent='Could not load the fighters. Please reopen the game.';console.error(e)})

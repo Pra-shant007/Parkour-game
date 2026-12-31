@@ -22,7 +22,9 @@ On touch devices steer with the left pad, tap Run to toggle sprint and drag the 
 
 ## Phase 2 • Fighters
 
-Use 1–4 or the portrait buttons to pick Raahi, Tara, Veer or Nova. Drag the preview to turn. C swaps between two colorways. P starts training. F triggers a signature pose from idle.
+Use 1–4 or the portrait buttons to pick CarryMinati, Techno Gamerz, GamerFleet or Mythpat. Drag the preview to turn. C swaps between colorways. P starts training. F triggers a signature pose from idle.
+
+Click a portrait or Play Dialogue to preview the intro. The recovered Delhi Dash pack has four intros and 24 reaction recordings. Voice On toggles dialogue playback. Reactions are selected locally during jumps, hits, stunts and wins. For private rooms both players should use the same creator build.
 
 These are original stylized skeletal models with procedural movement and secondary animation.
 
@@ -37,7 +39,7 @@ Enter starts a 90-second duel. The selected arena determines which rival you fac
 ## Phase 4 • Powers
 
 - U fires a shot for 15 energy. V blinks to the rival for 20. G toggles flight. Hold Space or E to change altitude. Flight drains 13 energy per simulation second. Energy recharges outside flight.
-- I costs 35 energy with a 4.5 second cooldown. Raahi closes distance with Solar Rush. Tara lifts nearby opponents with Monsoon Vortex. Veer deals heavy area damage with Quake Slam. Nova teleports into a three-hit Phase Barrage.
+- I costs 35 energy with a 4.5 second cooldown. CarryMinati closes distance with Solar Rush. Techno Gamerz lifts nearby opponents with Monsoon Vortex. GamerFleet deals heavy area damage with Quake Slam. Mythpat teleports into a three-hit Phase Barrage.
 - O fires Skybreaker when fury reaches 100. Damage taken and dealt builds fury. Overlapping beam windups cause a clash that repels both fighters.
 - The game uses synthesized impact and ability sounds. Matches run locally against a CPU. Free training and drills retain the original movement controls.
 

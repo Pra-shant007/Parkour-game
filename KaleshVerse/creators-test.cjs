@@ -1,0 +1,40 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--mute-audio']})
+ try{
+ const page=await browser.newPage({viewport:{width:1080,height:680}})
+ const errors=[]
+ page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+ page.on('console',e=>{if(e.type()==='error'){errors.push(e.text());console.log(e.text().slice(0,700))}})
+ await page.goto(require('url').pathToFileURL(require('path').resolve('index.html')).href+'#test')
+ await page.waitForFunction(()=>window.inspectGame||document.querySelector('#load').textContent.includes('Could not'))
+ assert.deepEqual(errors,[])
+ const names=['CarryMinati','Techno Gamerz','GamerFleet','Mythpat']
+ for(let i=0;i<4;i++){
+  await page.locator('section button').nth(i).click()
+  await page.waitForFunction(name=>document.querySelector('#quote').textContent.startsWith(name),names[i])
+  await page.waitForFunction(id=>window.lastVoice?.id===id,i)
+  await page.waitForTimeout(300)
+  await page.screenshot({path:'cast-'+i+'.jpg',quality:88})
+ }
+ const reports=await page.evaluate(()=>testClips())
+ console.log('Decoded',reports.length,'lines, minimum peak lip opening',Math.min(...reports.map(x=>x.max)))
+ assert.equal(reports.length,28);assert(reports.every(x=>x.duration>.15&&x.max>.1))
+ await page.click('#voice')
+ assert(await page.isHidden('#quote'))
+ await page.click('#voice')
+ await page.click('#practice')
+ await page.waitForFunction(()=>document.querySelector('#quote').hidden)
+ await page.waitForTimeout(750)
+ await page.keyboard.press('Space')
+ await page.waitForFunction(()=>window.lastVoice.kind==='jump')
+ await page.keyboard.press('Escape')
+ await page.click('#enter')
+ await page.waitForFunction(()=>inspectGame().m.elapsed>.22)
+ await page.screenshot({path:'cast-duel.jpg',quality:88})
+ await page.evaluate(()=>inspectGame().q.hp=0)
+ await page.waitForFunction(()=>window.lastVoice.kind==='mission'&&window.lastVoice.id===3)
+ assert.deepEqual(errors,[])
+ console.log('Four characters, subtitles, 28 recordings, lip envelopes, mute and duel passed')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e.message.slice(0,500));process.exitCode=1})

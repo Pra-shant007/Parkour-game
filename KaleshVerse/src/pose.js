@@ -17,10 +17,6 @@ export function pose(r,p,show=false){
  neck.rotation.x=-spine.rotation.x*.54
  head.rotation.set(-.03+breath*.026-.07*dash,.39*ready+.12*S(t*1.4)*ready,.026*C(t*2))
  if(show){spine.rotation.y=-.35+.04*breath;head.rotation.y=.23+.13*S(t*.9)}
- const blink=(t+style*.34)%3.41
- for(const b of r.lids)b.scale.y=1-.95*sat(1-Math.abs(blink-.09)/.085)
- r.brows[0].position.y=.048+.009*emote
- r.brows[1].position.y=.048+.013*emote
  for(const {s,thigh,shin,foot,arm,fore,hand} of r.limbs){
   const u=s*swing*walk,back=Math.max(0,-s*C(p.phase))*walk
   const idle=s*ready

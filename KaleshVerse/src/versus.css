@@ -1,4 +1,13 @@
 #extras{display:grid;grid-template-columns:1fr 1fr .7fr;gap:3%}
+h1,section span,#plate strong,.life{text-transform:uppercase}
+section span{font-size:calc(1.16*var(--u));white-space:nowrap;letter-spacing:-.025em}
+footer{white-space:nowrap}
+#hear{padding:9px 12px;border-radius:4px;color:#ffd363}
+#quote{position:fixed;z-index:3;bottom:13vh;left:50%;transform:translateX(-50%);padding:10px 16px;background:#120d20e8;border-left:4px solid #ffc339;border-radius:4px;font-size:clamp(13px,1.3vw,19px);max-width:74vw;text-align:center;pointer-events:none}
+#menu:not([hidden])~#quote{left:68%;max-width:47vw}
+@media(max-width:760px){.life{font-size:clamp(9px,2.23vw,13px)}#quote{bottom:32vh;width:78vw}#voice{font-size:9px;padding:0 6px}}
+@media(max-aspect-ratio:4/5){#menu:not([hidden])~#quote{left:50%;bottom:auto;top:36vh;max-width:90vw}#quote{bottom:29vh}}
+@media(max-height:490px){#quote{font-size:11px;bottom:9vh;padding:4px 8px}}
 #online{width:100%;margin-top:1.7vh;background:linear-gradient(110deg,#0e7592,#114264);border:1px solid #4fe0ed;padding:.46em .88em;font:clamp(16px,1.37vw,26px) title;transform:skew(-5deg);text-align:left;border-radius:4px}
 #online span{float:right;color:#7ff5fe;font:clamp(10px,.92vw,15px) bodytype;letter-spacing:.11em;padding-top:.3em}
 #rooms{position:fixed;inset:0;display:grid;place-items:center;background:#0b091ad9;z-index:8}

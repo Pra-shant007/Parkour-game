@@ -1,17 +1,17 @@
 import * as T from 'three'
 export const roster=[
- {name:'RAAHI',title:'The rooftop rebel',place:'DELHI',style:'Kickboxing',main:0xda351f,accent:0xffb916,skin:0xb96940,hair:0x211921,alt:0x146b91},
- {name:'TARA',title:'The monsoon spark',place:'MUMBAI',style:'Taekwondo',main:0x008680,accent:0xffce39,skin:0xd48b5d,hair:0x201937,alt:0x993563},
- {name:'VEER',title:'The iron mountain',place:'AMRITSAR',style:'Kushti',main:0x2945a5,accent:0xff8f17,skin:0x9c5030,hair:0x1a1620,alt:0x952322},
- {name:'NOVA',title:'The night rider',place:'BENGALURU',style:'Capoeira',main:0x7534ca,accent:0x99f451,skin:0x8a452c,hair:0xe7dad1,alt:0x273347}
+ {name:'CarryMinati',title:'Ember twist',place:'FARIDABAD',style:'Kickboxing',main:0x263e6b,accent:0xa3bce9,skin:0x995f42,alt:0x912326},
+ {name:'Techno Gamerz',title:'Orbit 720',place:'DELHI',style:'Taekwondo',main:0xc61d26,accent:0xffe7de,skin:0xb67550,alt:0x22212a},
+ {name:'GamerFleet',title:'Kite roll',place:'HALDWANI',style:'Kushti',main:0x9ba4b1,accent:0xf2f5ff,skin:0xb47451,alt:0x204e88},
+ {name:'Mythpat',title:'Midnight reverse',place:'MUMBAI',style:'Capoeira',main:0x104c43,accent:0x87bdff,skin:0xc88763,alt:0xe7aa50}
 ]
 const ink=0x171822, black=0x0c0e16, chalk=0xffebcb, gold=0xffbb46
 const PI=Math.PI,S=Math.sin,C=Math.cos
 export function fighter(id,variant=false){
- const spec=roster[id],{skin,hair}=spec
+ const spec=roster[id],{skin}=spec
  const main=variant===2?0x181429:variant?spec.alt:spec.main,accent=variant===2?0xffcb51:spec.accent
- const girl=id===1,big=id===2,neo=id===3
- const wide=big?1.27:girl?.87:1,bulk=big?1.2:girl?.87:1
+ const neo=id===3,big=false,girl=false
+ const wide=[1,.99,1.06,.97][id],bulk=[1,.97,1.05,.96][id]
  const root=new T.Group(),bones=[],pos=[],norm=[],colors=[],indices=[],weights=[],tri=[]
  const v=new T.Vector3(),c=new T.Color()
  function bone(parent,name,x=0,y=0,z=0){
@@ -68,7 +68,7 @@ export function fighter(id,variant=false){
  }
  const pants=neo?0x282332:big?0x282334:0x242938
  oval(hip,pants,0,.003,0,.204*wide,.154,.151)
- const jacket=girl||neo?main:big?skin:ink
+ const jacket=main
  shell(spine,jacket,[[-.12,.17*wide,.129],[0,.174*wide,.13],[.09,.166*wide,.127],[.23,.215*wide,.154],[.32,.247*wide,.162],[.405,.239*wide,.143],[.45,.162,.102],[.46,.096,.085]])
  band(hip,black,.072,.206*wide,.09,.157)
  band(hip,main,.113,.209*wide,.046,.157)
@@ -76,18 +76,14 @@ export function fighter(id,variant=false){
  oval(hip,gold,0,.073,.16,.052,.044,.011)
  oval(hip,ink,0,.073,.171,.029,.024,.005)
  band(neck,skin,-.013,.085,.23,.083)
- if(big){
-  for(const s of [-1,1])oval(spine,skin,s*.122,.314,.099,.152,.086,.081)
-  line(spine,main,[[-.21,.423,.078],[0,.25,.18],[.19,.08,.08]],.048)
-  line(spine,main,[[-.21,.423,-.078],[0,.25,-.17],[.19,.08,-.08]],.048)
- }else{
-  for(const s of [-1,1]){
-   if(!girl)oval(spine,main,s*.145,.277,.004,.128,.213,.169,0,0,-s*.24)
-   line(spine,accent,[[s*.093,.455,.092],[s*.057,.34,.17],[s*.061,.18,.149],[s*.082,.112,.125]],.009)
-   line(spine,main,[[s*.18,.4,-.084],[s*.13,.3,-.143],[s*.115,.11,-.108]],.052)
-  }
-  band(neck,main,-.055,.149,.106,.141)
-  band(neck,accent,-.014,.145,.018,.139)
+ band(neck,main,-.058,.128,.066,.12)
+ if(neo){
+  oval(spine,main,0,.39,-.13,.215,.126,.116)
+  for(const s of [-1,1])line(spine,ink,[[s*.085,.444,.111],[s*.08,.345,.172],[s*.073,.185,.159]],.007)
+  for(const t of [.14,.245])line(spine,t>.2?chalk:accent,[[-.147,t-.038,.102],[0,t,.155],[.14,t+.084,.127]],.029)
+ }else if(id===0){
+  for(let j=0;j<4;j++)line(spine,accent,[[-.16,.11*j,.075],[0,.11*j,.136+j*.009],[.16,.11*j,.075]],.005)
+  for(const s of [-1,1])line(spine,accent,[[s*.084,.01,.119],[s*.087,.19,.143],[s*.092,.33,.152],[s*.094,.44,.087]],.005)
  }
  // Back insignia, stitched piping and twin sash tails.
  for(const s of [-1,1]){
@@ -120,57 +116,11 @@ export function fighter(id,variant=false){
   for(let i=0;i<4;i++)oval(hand,big?skin:chalk,(i-1.5)*.031,-.106,.048,.02,.042,.037)
   oval(hand,skin,-s*.06,-.052,.065,.029,.052,.032,-.43)
  }
- // Sculpted jaw, cheeks, eyelids and brows.
- shell(head,skin,[[-.16,.053,.056,.059],[-.135,.093,.088,.039],[-.093,.128,.118,.019],[-.032,.148,.143,.01],[.044,.151,.151],[.11,.147,.145],[.174,.128,.129],[.21,.086,.084],[.225,.026,.03]],0,0,0,null,32)
- const lids=[],brows=[]
- for(const s of [-1,1]){
-  oval(head,skin,s*.144,-.017,0,.032,.049,.026)
-  if(girl||neo)oval(head,gold,s*.163,-.059,0,.014,.022,.012)
-  const eye=bone(head,'eye'+s,.062*s,.006,.141);lids.push(eye)
-  oval(eye,ink,0,.004,0,.048,.026,.014,0,s*.35,s*.17)
-  oval(eye,0xfff4dc,0,0,.003,.044,.022,.014,0,s*.35,s*.17)
-  oval(eye,0x412328,-s*.004,0,.016,.017,.021,.007)
-  oval(eye,black,-s*.004,.002,.022,.011,.015,.005)
-  oval(eye,0xffffff,-.006,.009,.027,.005,.005,.003)
-  const brow=bone(head,'brow'+s,s*.066,.048,.143);brows.push(brow)
-  line(brow,ink,[[-s*.044,-.01,.008],[s*.01,.005,0],[s*.045,0,-.023]],.011)
- }
- oval(head,skin,0,-.024,.147,.023,.047,.024,-.2)
- oval(head,skin,0,-.047,.166,.031,.021,.02)
- if(big||id===0){
-  for(const s of [-1,1]){
-   line(head,hair,[[s*.135,-.036,.038],[s*.107,-.096,.079],[s*.059,-.134,.108],[0,-.143,.111]],big?.033:.013)
-   if(big)oval(head,hair,s*.036,-.075,.143,.048,.017,.02,0,0,-s*.23)
-  }
-  if(big)oval(head,hair,0,-.161,.087,.09,.067,.067)
- }
- line(head,girl?0x9e3337:0x5b2b25,[[-.046,-.088,.132],[0,-.09,.143],[.044,-.084,.132]],.0055)
- oval(head,hair,0,.097,-.043,.165,.157,.143)
- if(big){
-  oval(head,main,0,.166,-.007,.194,.163,.2)
-  for(let j=0;j<5;j++)oval(head,j===3?0x203485:main,0,.12+j*.023,.016,.201-j*.008,.054,.191-j*.009,0,0,(j%2?1:-1)*.24)
-  oval(head,gold,0,.129,.208,.025,.034,.012)
- }else{
-  for(let j=-4;j<=4;j++){
-   const u=j/4
-   oval(head,hair,u*.122,.165-.046*u*u,.068,.055,.108+(neo?.055:0),.108,.48,0,girl?.68:neo?-.45:-.72)
-  }
-  if(id===0||girl){
-   band(head,main,.094,.166,.046,.169)
-   band(head,accent,.102,.168,.009,.171)
-   oval(head,accent,0,.092,.17,.022,.016,.007)
-  }
-  if(girl)oval(head,hair,0,.249,-.114,.119,.129,.12)
-  if(neo)for(const s of [-1,1]){
-   oval(head,black,s*.155,0,0,.04,.077,.078)
-   oval(head,accent,s*.187,0,0,.016,.051,.052)
-  }
- }
  const g=new T.BufferGeometry()
  for(const [name,a,k] of [['position',pos,3],['normal',norm,3],['color',colors,3],['skinWeight',weights,4]])g.setAttribute(name,new T.Float32BufferAttribute(a,k))
  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(indices,4));g.setIndex(tri)
  const mesh=new T.SkinnedMesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.78}))
  mesh.add(hip);mesh.bind(new T.Skeleton(bones));mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)
- root.scale.setScalar(big?1.085:girl?.95:1)
- return {id,root,mesh,hip,spine,neck,head,lids,brows,limbs,tails,dispose(){mesh.skeleton.dispose();mesh.geometry.dispose();mesh.material.dispose()}}
+ root.scale.setScalar([.99,1,1.01,1.04][id])
+ return {id,root,mesh,hip,spine,neck,head,limbs,tails,dispose(){mesh.skeleton.dispose();mesh.geometry.dispose();mesh.material.dispose()}}
 }

@@ -1,15 +1,15 @@
 export const chapters=['THE INVITATION','CUT STRING','LAST LIGHT']
 const motives=[
- 'Raahi wants the rooftop gym to stay open. The prize money would cover a year of rent.',
- 'Tara promised her students a place to train through the monsoon. An old gym above the market could be theirs.',
- 'Veer returns to the roof where he lost his first match. The old coach has one last lesson for him.',
- 'Nova follows a pirate radio broadcast across the rooftops. Whoever wins tonight gets the microphone.'
+ 'CarryMinati wants the rooftop gym to stay open. The prize money would cover a year of rent.',
+ 'Techno Gamerz promised his students a place to train through the monsoon. An old gym above the market could be theirs.',
+ 'GamerFleet returns to the roof where he lost his first match. The old coach has one last lesson for him.',
+ 'Mythpat follows a pirate radio broadcast across the rooftops. Whoever wins tonight gets the microphone.'
 ]
 const finales=[
- 'At sunrise Raahi hands the landlord twelve months of rent. The gym doors stay open.',
- 'Tara unlocks the gym. The first drops of rain land just as her students step inside.',
- 'Veer bows to his old coach. Tomorrow he will teach the first class on this roof.',
- 'Nova turns on the transmitter. Across Delhi, kids hear an invitation to join the next rooftop league.'
+ 'At sunrise CarryMinati hands the landlord twelve months of rent. The gym doors stay open.',
+ 'Techno Gamerz unlocks the gym. The first drops of rain land just as his students step inside.',
+ 'GamerFleet bows to his old coach. Tomorrow he will teach the first class on this roof.',
+ 'Mythpat turns on the transmitter. Across Delhi, kids hear an invitation to join the next rooftop league.'
 ]
 export function narrative(id,chapter,opponent){
  return [
